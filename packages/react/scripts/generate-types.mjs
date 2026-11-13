@@ -20,6 +20,8 @@ async function generateTypes() {
   const tsconfigBuild = {
     extends: "@heroui/standard/tsconfig/react.json",
     compilerOptions: {
+      // The build recreates dist, so every declaration must be emitted.
+      incremental: false,
       noEmit: false,
       emitDeclarationOnly: true,
       declaration: true,
