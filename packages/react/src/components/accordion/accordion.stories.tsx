@@ -107,6 +107,11 @@ export const Default = {
   render: Template,
 };
 
+export const PlainVariant = {
+  args: {...defaultArgs, variant: "plain"},
+  render: Template,
+};
+
 export const SurfaceVariant = {
   args: {
     ...defaultArgs,

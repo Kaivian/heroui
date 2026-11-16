@@ -121,6 +121,45 @@
   }
 }
 
+/* Plain variant: edge-aligned content with motion instead of a hover fill. */
+.accordion__body-inner--plain {
+  @apply px-0;
+}
+
+.accordion__trigger--plain {
+  @apply cursor-pointer px-0 pb-2;
+
+  &,
+  &:hover:not([aria-expanded="true"]) {
+    background-color: transparent;
+  }
+
+  /* Keep the label and hit area stationary. Match rotation to the panel. */
+  @media (prefers-reduced-motion: no-preference) {
+    .accordion__indicator {
+      transition:
+        rotate 200ms var(--ease-out-quad),
+        scale 150ms var(--ease-out);
+    }
+
+    &:not(:disabled, [aria-disabled="true"]) {
+      @media (hover: hover) {
+        &:hover .accordion__indicator,
+        &[data-hovered="true"] .accordion__indicator {
+          scale: 0.94;
+          transition-duration: 200ms, 110ms;
+        }
+      }
+
+      &:active .accordion__indicator,
+      &[data-pressed="true"] .accordion__indicator {
+        scale: 0.86;
+        transition-duration: 200ms, 70ms;
+      }
+    }
+  }
+}
+
 /* Surface variant */
 .accordion--surface {
   @apply bg-surface;

@@ -16,6 +16,11 @@ export const accordionVariants = tv({
   variants: {
     variant: {
       default: {},
+      plain: {
+        base: "accordion--plain",
+        bodyInner: "accordion__body-inner--plain",
+        trigger: "accordion__trigger--plain",
+      },
       surface: {
         base: "accordion--surface",
       },
