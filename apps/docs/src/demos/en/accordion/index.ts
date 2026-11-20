@@ -5,6 +5,7 @@ export {RenderFunction} from "./render-function";
 export {Disabled} from "./disabled";
 export {FAQ} from "./faq";
 export {Multiple} from "./multiple";
+export {Plain} from "./plain";
 export {Surface} from "./surface";
 export {CustomStyles} from "./custom-styles";
 export {WithoutSeparator} from "./without-separator";

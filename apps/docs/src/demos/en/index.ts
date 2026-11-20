@@ -93,6 +93,10 @@ export const demos: Record<string, DemoItem> = {
     loader: () => import("./accordion/basic").then((m) => m.Basic),
     file: "en/accordion/basic.tsx",
   },
+  "accordion-plain": {
+    loader: () => import("./accordion/plain").then((m) => m.Plain),
+    file: "en/accordion/plain.tsx",
+  },
   "accordion-surface": {
     loader: () => import("./accordion/surface").then((m) => m.Surface),
     file: "en/accordion/surface.tsx",

@@ -39,6 +39,12 @@ export default () => (
 
 ## Examples
 
+### Plain
+
+Use `variant="plain"` for a transparent, edge-aligned disclosure. The label stays aligned while the indicator contracts on hover and press. On release it relaxes and rotates with the panel. Reduced motion skips the animation.
+
+<ComponentPreview name="accordion-plain" minHeight="180px" />
+
 ### Surface
 
 <ComponentPreview
@@ -140,7 +146,8 @@ The Accordion component uses these CSS classes ([View source styles](https://git
 - `.accordion__trigger` - Clickable trigger button
 
 #### Variant Classes [!toc]
-- `.accordion--outline` - Outline variant with border and background
+- `.accordion--plain` - Transparent variant with compact spacing
+- `.accordion--surface` - Surface background
 
 #### State Classes [!toc]
 - `.accordion__trigger[aria-expanded="true"]` - Expanded state
@@ -166,7 +173,7 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 | `expandedKeys` | `Iterable<Key>` | - | The controlled expanded keys |
 | `onExpandedChange` | `(keys: Set<Key>) => void` | - | Handler called when expanded keys change |
 | `isDisabled` | `boolean` | `false` | Whether the entire accordion is disabled |
-| `variant` | `"default" \| "surface"` | `"default"` | The visual variant of the accordion |
+| `variant` | `"default" \| "plain" \| "surface"` | `"default"` | The visual variant of the accordion |
 | `hideSeparator` | `boolean` | `false` | Hide separator lines between accordion items |
 | `className` | `string` | - | Additional CSS classes |
 | `children` | `ReactNode` | - | The accordion items |
