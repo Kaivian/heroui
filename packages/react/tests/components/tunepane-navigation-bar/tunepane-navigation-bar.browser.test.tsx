@@ -1,11 +1,88 @@
 import {render} from "@heroui/testing/browser";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
 import {TunepaneNavigationBar} from "@/components/tunepane-navigation-bar";
 
 import "@/styles.css";
 
 describe("TunepaneNavigationBar (browser)", () => {
+  it("switches from keyboard focus to the hovered Utils action", async () => {
+    const onAction = vi.fn();
+    const watermark = page.getByRole("menuitem", {name: "Watermark"});
+    const chordAnalysis = page.getByRole("menuitem", {name: "Chord Analysis"});
+
+    await render(<TunepaneNavigationBar layout="desktop" onAction={onAction} />);
+    await page.getByRole("button", {name: "Utils"}).click();
+    await userEvent.tab();
+    await expect.element(watermark).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(chordAnalysis).toHaveFocus();
+    await expect.element(chordAnalysis).toHaveAttribute("data-focus-visible", "true");
+    const root = document.documentElement;
+    const previousTheme = root.dataset["designTheme"];
+
+    try {
+      root.dataset["designTheme"] = "tunepane";
+      const background = (item: typeof watermark) =>
+        getComputedStyle(item.element()).backgroundColor;
+      const idle = background(watermark);
+
+      for (const item of [watermark, chordAnalysis, watermark]) {
+        await item.hover();
+        await expect.element(item).toHaveFocus();
+        await expect.poll(() => getComputedStyle(item.element()).outlineStyle).toBe("none");
+        await expect.poll(() => background(item)).not.toBe(idle);
+        const other = item === watermark ? chordAnalysis : watermark;
+
+        await expect.poll(() => background(other)).toBe(idle);
+      }
+      await userEvent.tab();
+      await expect.element(chordAnalysis).toHaveFocus();
+      await expect.poll(() => getComputedStyle(chordAnalysis.element()).outlineStyle).toBe("solid");
+      await chordAnalysis.hover();
+      await watermark.hover();
+    } finally {
+      if (previousTheme === undefined) delete root.dataset["designTheme"];
+      else root.dataset["designTheme"] = previousTheme;
+    }
+    await expect.element(chordAnalysis).not.toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onAction).toHaveBeenCalledExactlyOnceWith("Watermark");
+  });
+
+  it("supports clicking a menu item without showing keyboard focus on hover", async () => {
+    const onAction = vi.fn();
+    const watermark = page.getByRole("menuitem", {name: "Watermark"});
+    const chordAnalysis = page.getByRole("menuitem", {name: "Chord Analysis"});
+
+    await render(<TunepaneNavigationBar layout="desktop" onAction={onAction} />);
+    await page.getByRole("button", {name: "Utils"}).click();
+    await watermark.hover();
+    await chordAnalysis.hover();
+    await expect.element(chordAnalysis).not.toHaveAttribute("data-focus-visible", "true");
+    await chordAnalysis.click();
+    expect(onAction).toHaveBeenCalledExactlyOnceWith("Chord Analysis");
+  });
+
+  it("supports Tab and Shift+Tab across More sections", async () => {
+    await render(
+      <TunepaneNavigationBar signedIn layout="desktop" moreGroups={[["Settings"], ["Sign out"]]} />,
+    );
+    await page.getByRole("button", {name: "More options"}).click();
+    await userEvent.tab();
+    await userEvent.tab();
+    const signOut = page.getByRole("menuitem", {name: "Sign out"});
+
+    await expect.element(signOut).toHaveFocus();
+    await expect.element(signOut).toHaveClass("menu-item--danger");
+    await userEvent.tab();
+    await expect.element(page.getByRole("menuitem", {name: "Settings"})).toHaveFocus();
+    await userEvent.tab({shift: true});
+    await expect.element(signOut).toHaveFocus();
+    await userEvent.tab({shift: true});
+    await expect.element(page.getByRole("menuitem", {name: "Settings"})).toHaveFocus();
+  });
+
   it("aligns notification and message icons with their timestamps", async () => {
     await render(
       <TunepaneNavigationBar

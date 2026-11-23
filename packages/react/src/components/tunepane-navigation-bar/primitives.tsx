@@ -15,10 +15,32 @@ export interface TunepaneUserAvatarProps {
   user?: Pick<TunepaneUser, "avatarUrl" | "name">;
 }
 
+// Request the provider's high-resolution photo before the browser scales it to the avatar.
+function navigationAvatarSource(source: string) {
+  const url = URL.canParse(source) ? new URL(source) : null;
+
+  if (!url || url.protocol !== "https:" || !/^lh[0-9]+\.googleusercontent\.com$/.test(url.hostname))
+    return source;
+
+  const enlarge = (match: string, size: string) =>
+    Number(size) < 512 ? match.replace(size, "512") : match;
+
+  url.pathname = url.pathname
+    .replace(/=s(\d+)(?=-|$)/, enlarge)
+    .replace(/\/s(\d+)(?=[-/])/, enlarge);
+  const size = url.searchParams.get("sz");
+
+  if (size && /^\d+$/.test(size) && Number(size) < 512) url.searchParams.set("sz", "512");
+
+  return url.href;
+}
+
 export function TunepaneUserAvatar({className, size = "sm", user}: TunepaneUserAvatarProps) {
   return (
     <Avatar className={cn("tunepane-navigation-bar__avatar", className)} size={size}>
-      {user?.avatarUrl ? <Avatar.Image alt="" src={user.avatarUrl} /> : null}
+      {user?.avatarUrl ? (
+        <Avatar.Image alt="" src={navigationAvatarSource(user.avatarUrl)} />
+      ) : null}
       <Avatar.Fallback>{user?.name.trim().charAt(0) || "?"}</Avatar.Fallback>
     </Avatar>
   );

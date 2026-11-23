@@ -24,6 +24,42 @@ import {NavigationInbox} from "./inbox-panels";
 import {renderCredits, renderMenuItems} from "./menu-items";
 import {AccountHeader, SignInAction, TunepaneUserAvatar} from "./primitives";
 
+function handleMenuTab(event: KeyboardEvent) {
+  if (event.currentTarget instanceof HTMLElement) {
+    delete event.currentTarget.dataset["pointerNavigation"];
+  }
+  if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!(event.target instanceof HTMLElement)) return;
+
+  const menu = event.target.closest('[role="menu"]');
+
+  if (!menu) return;
+
+  const items = Array.from(
+    menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])'),
+  );
+  const current = items.indexOf(event.target);
+  const next = event.shiftKey
+    ? (items[current - 1] ?? items.at(-1))
+    : (items[current + 1] ?? items[0]);
+
+  if (!next) return;
+  event.preventDefault();
+  event.stopPropagation();
+  next.focus();
+}
+
+function handleMenuPointerMove(event: PointerEvent) {
+  if (event.pointerType !== "mouse" || event.buttons || !(event.target instanceof Element)) return;
+  const item = event.target.closest<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])');
+
+  if (!item || !(event.currentTarget instanceof HTMLElement)) return;
+  if (!event.currentTarget.dataset["pointerNavigation"]) {
+    event.currentTarget.dataset["pointerNavigation"] = "true";
+  }
+  if (item.ownerDocument.activeElement !== item) item.focus({preventScroll: true});
+}
+
 function useNavbarOverlay() {
   const [trigger, triggerRef] = useState<HTMLButtonElement | null>(null);
   const [crossOffset, setCrossOffset] = useState(0);
@@ -65,7 +101,16 @@ function useNavbarOverlay() {
     observer.observe(menu);
     observer.observe(trigger);
 
-    return () => observer.disconnect();
+    if (menu.getAttribute("data-slot") === "dropdown-popover") {
+      menu.addEventListener("keydown", handleMenuTab, true);
+      menu.addEventListener("pointermove", handleMenuPointerMove, true);
+    }
+
+    return () => {
+      menu.removeEventListener("keydown", handleMenuTab, true);
+      menu.removeEventListener("pointermove", handleMenuPointerMove, true);
+      observer.disconnect();
+    };
   }, [menu, trigger]);
 
   return {crossOffset, setPopover, triggerRef};
@@ -73,7 +118,12 @@ function useNavbarOverlay() {
 
 function renderTextMenuItem(label: string) {
   return (
-    <Dropdown.Item key={label} id={label} textValue={label}>
+    <Dropdown.Item
+      key={label}
+      id={label}
+      textValue={label}
+      variant={label === "Sign out" ? "danger" : "default"}
+    >
       <Label>{label}</Label>
     </Dropdown.Item>
   );
