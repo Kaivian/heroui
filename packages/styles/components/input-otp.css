@@ -122,3 +122,32 @@
     transform: translateY(0) scale(1);
   }
 }
+
+[data-design-theme="tunepane"] .input-otp {
+  .input-otp__slot {
+    @apply h-11 w-10 rounded-sm border shadow-none md:h-10;
+    border-color: var(--tunepane-field-border);
+
+    &[data-filled="true"] {
+      background-color: color-mix(in oklab, var(--accent) 12%, var(--field));
+    }
+
+    &[data-active="true"] {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    &[data-invalid="true"] {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+  }
+
+  .input-otp__slot-value {
+    @apply font-semibold tabular-nums;
+  }
+
+  .input-otp__caret {
+    background-color: var(--focus);
+  }
+}
