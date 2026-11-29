@@ -1,6 +1,6 @@
 {
   "name": "@heroui/react",
-  "version": "3.2.9",
+  "version": "3.2.9-tunepane.13",
   "description": "🚀 Beautiful and modern React UI library built with Tailwind CSS 4.0.",
   "license": "Apache-2.0",
   "type": "module",
@@ -63,6 +63,7 @@
   },
   "clean-package": "./clean-package.config.json",
   "dependencies": {
+    "@gravity-ui/icons": "2.23.1",
     "@heroui/styles": "workspace:*",
     "input-otp": "1.5.0",
     "lucide-react": "1.74.0",
