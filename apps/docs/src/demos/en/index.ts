@@ -2181,6 +2181,51 @@ export const demos: Record<string, DemoItem> = {
     file: "en/scroll-shadow/custom-styles.tsx",
   },
 
+  // Drop Zone demo
+  "drop-zone-basic": {
+    loader: () => import("./drop-zone/basic").then((m) => m.Basic),
+    file: "en/drop-zone/basic.tsx",
+    controls: {
+      accept: {type: "string", default: ""},
+      label: {type: "string", default: "Drop a file here or click to browse"},
+      multiple: {type: "boolean", default: false},
+      isDisabled: {type: "boolean", default: false},
+    },
+  },
+
+  "drop-zone-file-list": {
+    loader: () => import("./drop-zone/file-list").then((m) => m.FileList),
+    file: "en/drop-zone/file-list.tsx",
+  },
+  "drop-zone-compact-file-list": {
+    loader: () => import("./drop-zone/compact-file-list").then((m) => m.CompactFileList),
+    file: "en/drop-zone/compact-file-list.tsx",
+  },
+  "drop-zone-image-only": {
+    loader: () => import("./drop-zone/image-only").then((m) => m.ImageOnly),
+    file: "en/drop-zone/image-only.tsx",
+  },
+  "drop-zone-max-size-limit": {
+    loader: () => import("./drop-zone/max-size-limit").then((m) => m.MaxSizeLimit),
+    file: "en/drop-zone/max-size-limit.tsx",
+  },
+  "drop-zone-multiple-files": {
+    loader: () => import("./drop-zone/multiple-files").then((m) => m.MultipleFiles),
+    file: "en/drop-zone/multiple-files.tsx",
+  },
+  "drop-zone-disabled": {
+    loader: () => import("./drop-zone/disabled").then((m) => m.Disabled),
+    file: "en/drop-zone/disabled.tsx",
+  },
+  "drop-zone-custom-icon": {
+    loader: () => import("./drop-zone/custom-icon").then((m) => m.CustomIcon),
+    file: "en/drop-zone/custom-icon.tsx",
+  },
+  "drop-zone-custom-triggers": {
+    loader: () => import("./drop-zone/custom-triggers").then((m) => m.CustomTriggers),
+    file: "en/drop-zone/custom-triggers.tsx",
+  },
+
   // SearchField Demo
   "search-field-basic": {
     loader: () => import("./search-field/basic").then((m) => m.Basic),

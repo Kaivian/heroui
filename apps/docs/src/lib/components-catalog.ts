@@ -92,6 +92,7 @@ const FREE_COMPONENTS: Record<ComponentsPlatform, Record<string, string[]>> = {
       "checkbox",
       "checkbox-group",
       "description",
+      "drop-zone",
       "error-message",
       "field-error",
       "fieldset",

@@ -1,0 +1,82 @@
+---
+title: Drop Zone
+description: Select or drop files, track each upload, and remove files from an animated list.
+icon: new
+links:
+  rac: DropZone
+  source: drop-zone/drop-zone.tsx
+  styles: drop-zone.css
+---
+
+## Usage
+
+Use `DropZone.Picker` to receive selected or dropped files through `onFiles(files)`. Set `accept` to filter types, `multiple` to allow a batch, and `maxSize` to limit each file in bytes. The With File List example demonstrates simulated upload progress, retry, and removal.
+
+<ComponentPreview name="drop-zone-basic" />
+
+## Anatomy
+
+```tsx
+<DropZone>
+  <DropZone.Area>
+    <DropZone.Icon />
+    <DropZone.Label>Attachments</DropZone.Label>
+    <DropZone.Trigger />
+  </DropZone.Area>
+  <DropZone.Input multiple onSelect={handleFiles} />
+</DropZone>
+```
+
+## With File List
+
+<ComponentPreview name="drop-zone-file-list" />
+
+## Compact File List
+
+<ComponentPreview name="drop-zone-compact-file-list" />
+
+## Image Only
+
+<ComponentPreview name="drop-zone-image-only" />
+
+## Max Size Limit
+
+<ComponentPreview name="drop-zone-max-size-limit" />
+
+## Multiple Files
+
+<ComponentPreview name="drop-zone-multiple-files" />
+
+## Disabled
+
+<ComponentPreview name="drop-zone-disabled" />
+
+## Custom Icon
+
+<ComponentPreview name="drop-zone-custom-icon" />
+
+## Custom Triggers
+
+<ComponentPreview name="drop-zone-custom-triggers" />
+
+## Styling Reference
+
+Use `className` on each part. Style the active drop target with `.drop-zone__area[data-drop-target="true"]` and failed rows with `.drop-zone__file-item[data-status="failed"]`.
+
+## API Reference
+
+| Part | Props and behavior |
+| --- | --- |
+| `DropZone` | Accepts native div props, `className`, and a custom `render` function. |
+| `Area` | React Aria drop target. Read file items in `onDrop`, choose a `getDropOperation`, or set `isDisabled`. |
+| `Icon`, `Label`, `Description` | Supply an icon, accessible name, and file requirements. |
+| `Input`, `Trigger` | Set `accept`, `multiple`, and `onSelect(files)` on the input. The trigger opens its picker. |
+| `FileList`, `FileItem` | Give each item a stable key. Set `status` to `uploading`, `complete`, or `failed`. |
+| `FileFormatIcon` | Set `format` to a short extension and `color` to a CSS color. |
+| `FileInfo`, `FileName`, `FileMeta` | Compose the file's title, size, and status. |
+| `FileProgress`, `FileProgressTrack`, `FileProgressFill` | Pass a percentage to `value` or use `isIndeterminate` while waiting for a total. The default size is `sm`. |
+| `FileRetryTrigger`, `FileRemoveTrigger` | Handle `onPress` to retry an upload, cancel it, or delete a completed file. |
+
+## Connecting an upload service
+
+Use the same validation and upload handler for picker and drop events. Feed progress from your transport into `FileProgress`. For example, with `XMLHttpRequest`, compute `100 * event.loaded / event.total` in `xhr.upload.onprogress` when `event.lengthComputable` is true. Mark the row complete after your server confirms success. To delete a stored file, call your application's deletion endpoint with its server ID and remove the row after confirmation.

@@ -11,11 +11,11 @@ import {mergeRefs} from "@/components/fumadocs/utils/merge-refs";
 import {cn} from "@/utils/cn";
 
 const itemVariants = tv({
-  base: "relative flex min-h-7 w-full flex-row items-center gap-2 rounded-lg px-2 py-[5px] text-start text-[13px] leading-[18px] font-medium text-(--docs-fg) [&_svg]:size-3.5 [&_svg]:shrink-0",
+  base: "relative flex min-h-8 w-full flex-row items-center gap-2 rounded-lg px-2 py-[5px] text-start text-[13px] leading-[18px] font-medium text-(--docs-fg) [&_svg]:size-3.5 [&_svg]:shrink-0",
   variants: {
     variant: {
       button: "cursor-(--cursor-interactive) hover:bg-(--docs-item-hover)",
-      link: "hover:bg-(--docs-item-hover) data-[active=true]:bg-(--docs-item-active) data-[active=true]:text-foreground",
+      link: "hover:bg-(--docs-item-hover) data-[active=true]:bg-(--docs-item-active) data-[active=true]:font-semibold data-[active=true]:shadow-[inset_3px_0_var(--accent)] rtl:data-[active=true]:shadow-[inset_-3px_0_var(--accent)]",
     },
   },
 });
@@ -74,7 +74,7 @@ export function SidebarContent({
             ref={mergeRefs(ref, refProp, asideRef)}
             id="nd-sidebar"
             className={cn(
-              "absolute inset-0 flex w-(--fd-sidebar-width) flex-col gap-4 px-3 pt-5 text-sm",
+              "absolute inset-0 flex w-(--fd-sidebar-width) flex-col gap-3 border-e border-(--docs-divider) px-3 pt-5 text-sm",
               className,
             )}
             {...props}

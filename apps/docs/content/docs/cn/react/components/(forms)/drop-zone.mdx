@@ -1,0 +1,68 @@
+---
+title: Drop Zone 文件上传
+description: 拖入或选择文件，查看进度并移除已上传的文件。
+icon: new
+links:
+  rac: DropZone
+  source: drop-zone/drop-zone.tsx
+  styles: drop-zone.css
+---
+
+## 用法
+
+使用 `DropZone.Picker` 的 `onFiles(files)` 接收选择或拖入的文件。通过 `accept`、`multiple` 和 `maxSize`（字节）设置文件类型、批量选择和大小限制。文件列表示例演示模拟上传、重试和删除。
+
+<ComponentPreview name="drop-zone-basic" />
+
+## 组件结构
+
+```tsx
+<DropZone>
+  <DropZone.Area>
+    <DropZone.Icon />
+    <DropZone.Label>Attachments</DropZone.Label>
+    <DropZone.Trigger />
+  </DropZone.Area>
+  <DropZone.Input multiple onSelect={handleFiles} />
+</DropZone>
+```
+
+## 文件列表
+
+<ComponentPreview name="drop-zone-file-list" />
+
+## 紧凑文件列表
+
+<ComponentPreview name="drop-zone-compact-file-list" />
+
+## 仅图片
+
+<ComponentPreview name="drop-zone-image-only" />
+
+## 大小限制
+
+<ComponentPreview name="drop-zone-max-size-limit" />
+
+## 多个文件
+
+<ComponentPreview name="drop-zone-multiple-files" />
+
+## 禁用
+
+<ComponentPreview name="drop-zone-disabled" />
+
+## 自定义图标
+
+<ComponentPreview name="drop-zone-custom-icon" />
+
+## 自定义按钮
+
+<ComponentPreview name="drop-zone-custom-triggers" />
+
+## 样式参考
+
+可通过各部件的 `className` 调整样式，用 `data-drop-target` 和 `data-status` 设置拖入状态和文件状态的样式。
+
+## API
+
+使用 `Area.onDrop` 和 `Input.onSelect` 接收文件。`Input` 支持 `accept` 和 `multiple`。`Area.isDisabled` 禁用拖放区域和内部选择按钮。为每个 `FileItem` 分配稳定的 key，并设置 `status` 为 `uploading`、`complete` 或 `failed`。通过 `FileProgress.value` 显示上传百分比。使用 `FileRemoveTrigger.onPress` 和 `FileRetryTrigger.onPress` 连接应用的删除与重试操作。

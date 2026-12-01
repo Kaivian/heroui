@@ -15,6 +15,7 @@
     "(forms)/checkbox",
     "(forms)/checkbox-group",
     "(forms)/description",
+    "(forms)/drop-zone",
     "(forms)/error-message",
     "(forms)/field-error",
     "(forms)/fieldset",
