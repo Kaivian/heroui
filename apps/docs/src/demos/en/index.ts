@@ -450,7 +450,7 @@ export const demos: Record<string, DemoItem> = {
     file: "en/button/loading.tsx",
   },
   "button-loading-state": {
-    loader: () => import("./button/loading-state").then((m) => m.LoadingState),
+    loader: () => import("./button/loading-state-preview").then((m) => m.LoadingStatePreview),
     file: "en/button/loading-state.tsx",
   },
   "button-full-width": {

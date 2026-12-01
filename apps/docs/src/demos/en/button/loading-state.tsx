@@ -1,25 +1,26 @@
 "use client";
 
+import type {LoadingButtonProps} from "@heroui/react";
+
 import {Paperclip} from "@gravity-ui/icons";
-import {Button, Spinner} from "@heroui/react";
-import React, {useState} from "react";
+import {LoadingButton} from "@heroui/react";
 
-export function LoadingState() {
-  const [isLoading, setLoading] = useState(false);
+export const defaultLabels = {done: "Uploaded", idle: "Upload file", loading: "Uploading file…"};
 
-  const handlePress = () => {
-    setLoading(true);
-    setTimeout(() => setLoading(false), 2000);
-  };
-
+export function LoadingState({
+  indicator,
+  labels = defaultLabels,
+  onPress,
+  state,
+}: Pick<LoadingButtonProps, "state" | "onPress" | "indicator" | "labels">) {
   return (
-    <Button isPending={isLoading} onPress={handlePress}>
-      {({isPending}) => (
-        <>
-          {isPending ? <Spinner color="current" size="sm" /> : <Paperclip />}
-          {isPending ? "Uploading..." : "Upload File"}
-        </>
-      )}
-    </Button>
+    <LoadingButton
+      aria-label={labels[state] || (state === "done" ? "Upload again" : "Upload file")}
+      icon={<Paperclip />}
+      indicator={indicator}
+      labels={labels}
+      state={state}
+      onPress={onPress}
+    />
   );
 }
