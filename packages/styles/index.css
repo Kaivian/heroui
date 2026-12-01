@@ -16,6 +16,7 @@
 
 /* Default theme (variables + component customizations) */
 @import "./themes/default/index.css" layer(theme);
+@import "./themes/tunepane.css" layer(base);
 
 /* Utilities */
 @import "./utilities/index.css";

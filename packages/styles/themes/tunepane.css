@@ -1,0 +1,9 @@
+[data-design-theme="tunepane"] {
+  --accent: #94d9de;
+  --accent-foreground: #131415;
+  --focus: #3a666c;
+}
+
+[data-design-theme="tunepane"]:is(.dark, [data-theme="dark"]) {
+  --focus: var(--accent);
+}

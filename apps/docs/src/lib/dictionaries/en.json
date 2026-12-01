@@ -145,6 +145,7 @@
     "metaDescription": "Customize HeroUI React themes visually. Tune colors, typography, and radius, preview components live, and copy production-ready HeroUI CSS variables.",
     "theme": "Theme",
     "custom": "Custom",
+    "myApps": "My apps",
     "designTheme": "Design theme",
     "editTheme": "Edit theme",
     "vibrantPalette": "Vibrant palette",

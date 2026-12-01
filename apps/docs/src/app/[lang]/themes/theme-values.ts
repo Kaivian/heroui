@@ -257,6 +257,7 @@ export const rabbitThemeValues: ThemeValues = {
 
 export const themeIds = [
   "default",
+  "tunepane",
   "sky",
   "lavender",
   "mint",
@@ -282,6 +283,7 @@ export const themeValuesById: Record<ThemeId, ThemeValues> = {
   rabbit: rabbitThemeValues,
   sky: skyThemeValues,
   spotify: spotifyThemeValues,
+  tunepane: {...defaultThemeValues, chroma: 0.0694, hue: 201.67, lightness: 0.8413},
   uber: uberThemeValues,
 } as const;
 

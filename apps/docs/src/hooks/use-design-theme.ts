@@ -1,22 +1,10 @@
 "use client";
 
 import type {ThemeId} from "@/app/[lang]/themes/constants";
-import type {StaticImageData} from "next/image";
 
 import {useCallback, useEffect, useMemo, useState} from "react";
 
-import {themeValuesById} from "@/app/[lang]/themes/constants";
-import airbnbTheme from "@/assets/themes/airbnb.png";
-import blackTheme from "@/assets/themes/black.png";
-import coinbaseTheme from "@/assets/themes/coinbase.png";
-import defaultTheme from "@/assets/themes/default.png";
-import discordTheme from "@/assets/themes/discord.png";
-import lavenderTheme from "@/assets/themes/lavender.png";
-import mintTheme from "@/assets/themes/mint.png";
-import netflixTheme from "@/assets/themes/netflix.png";
-import rabbitTheme from "@/assets/themes/rabbit.png";
-import skyTheme from "@/assets/themes/sky.png";
-import spotifyTheme from "@/assets/themes/spotify.png";
+import {themeValuesById, themes} from "@/app/[lang]/themes/constants";
 import {
   DESIGN_THEME_CHANGE_EVENT,
   VIBRANT_STORAGE_KEY,
@@ -26,25 +14,9 @@ import {
   setStoredVibrantPalette,
 } from "@/utils/design-theme";
 
-export interface DesignThemeOption {
-  id: ThemeId;
-  label: string;
-  image: StaticImageData;
-}
+export type DesignThemeOption = (typeof themes)[number];
 
-export const DESIGN_THEMES: DesignThemeOption[] = [
-  {id: "default", image: defaultTheme, label: "Default"},
-  {id: "sky", image: skyTheme, label: "Sky"},
-  {id: "lavender", image: lavenderTheme, label: "Lavender"},
-  {id: "mint", image: mintTheme, label: "Mint"},
-  {id: "netflix", image: netflixTheme, label: "Netflix"},
-  {id: "uber", image: blackTheme, label: "Uber"},
-  {id: "spotify", image: spotifyTheme, label: "Spotify"},
-  {id: "coinbase", image: coinbaseTheme, label: "Coinbase"},
-  {id: "airbnb", image: airbnbTheme, label: "Airbnb"},
-  {id: "discord", image: discordTheme, label: "Discord"},
-  {id: "rabbit", image: rabbitTheme, label: "Rabbit"},
-];
+export const DESIGN_THEMES = themes;
 
 /**
  * Design theme state shared by the theme pickers.

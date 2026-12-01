@@ -157,3 +157,44 @@
 .button--full-width {
   @apply w-full;
 }
+
+/* Tunepane's compact controls use a near-square silhouette and tonal actions. */
+[data-design-theme="tunepane"] {
+  & .button {
+    border-radius: 0.2rem;
+    font-weight: 600;
+  }
+
+  & .button--primary {
+    --button-bg: white;
+    --button-fg: #131415;
+    --button-bg-hover: color-mix(in oklab, var(--button-bg) 86%, var(--button-fg));
+    --button-bg-pressed: var(--button-bg-hover);
+  }
+
+  & .button--secondary {
+    --button-bg: #424649;
+    --button-bg-hover: var(--button-bg);
+    --button-bg-pressed: var(--button-bg);
+    --button-fg: white;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: transform, color, box-shadow;
+    }
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        --button-fg: #b5bbc0;
+      }
+    }
+  }
+
+  & .button--danger {
+    border: 1px solid var(--danger);
+    --button-bg: transparent;
+    --button-fg: var(--danger);
+    --button-bg-hover: var(--danger-soft);
+    --button-bg-pressed: var(--danger-soft-hover);
+  }
+}

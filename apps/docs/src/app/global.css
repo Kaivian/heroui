@@ -256,6 +256,23 @@
 }
 
 /* Sidebar */
+[data-button-extensions] {
+  display: contents;
+}
+
+[data-design-theme="tunepane"] [data-button-extensions] {
+  display: none;
+}
+
+[data-tunepane-sidebar-sections],
+[data-design-theme="tunepane"] [data-heroui-sidebar-sections] {
+  display: none;
+}
+
+[data-design-theme="tunepane"] [data-tunepane-sidebar-sections] {
+  display: contents;
+}
+
 #nd-sidebar,
 #nd-sidebar-mobile {
   /* External links (meta.json `[icon][Title](https://…)`) get a trailing arrow */

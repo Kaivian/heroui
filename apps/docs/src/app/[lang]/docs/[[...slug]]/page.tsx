@@ -139,6 +139,7 @@ export default async function Page(props: {params: Promise<{lang: string; slug?:
       />
       <DocsPage
         full={page.data.full}
+        themeAwareButtonToc={pagePath === "/docs/react/components/button"}
         toc={toc}
         // TODO: add github last edit
         // lastUpdate={lastEditTime}

@@ -3,7 +3,10 @@
 import type {TOCItemType} from "fumadocs-core/toc";
 import type {ReactNode} from "react";
 
-import {createContext, use, useEffect, useState} from "react";
+import {TOCProvider} from "fumadocs-ui/components/toc";
+import {createContext, use, useEffect, useLayoutEffect, useState} from "react";
+
+import {DESIGN_THEME_CHANGE_EVENT} from "@/utils/design-theme";
 
 /** How far past a heading's scroll-margin line it still counts as reached, in px. */
 const LINE_TOLERANCE = 8;
@@ -12,6 +15,37 @@ const LINE_TOLERANCE = 8;
 const SCROLL_SETTLE_MS = 150;
 
 const ActiveHeadingContext = createContext<string | undefined>(undefined);
+
+/** Keep both TOCs and the scroll spy aligned with the sections shown by the theme. */
+export function ButtonPageTOC({children, toc}: {children: ReactNode; toc: TOCItemType[]}) {
+  const [visible, setVisible] = useState(toc);
+
+  useLayoutEffect(() => {
+    const sync = () => {
+      const tunepane = document.documentElement.getAttribute("data-design-theme") === "tunepane";
+
+      setVisible(
+        tunepane
+          ? toc.filter(
+              ({url}) =>
+                !document.getElementById(url.slice(1))?.closest("[data-button-extensions]"),
+            )
+          : toc,
+      );
+    };
+
+    sync();
+    window.addEventListener(DESIGN_THEME_CHANGE_EVENT, sync);
+
+    return () => window.removeEventListener(DESIGN_THEME_CHANGE_EVENT, sync);
+  }, [toc]);
+
+  return (
+    <TOCProvider toc={visible}>
+      <ActiveHeadingProvider toc={visible}>{children}</ActiveHeadingProvider>
+    </TOCProvider>
+  );
+}
 
 /**
  * Scroll-spy for the TOC: the active heading is the last one whose top has reached the line a

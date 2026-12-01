@@ -3,6 +3,7 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 
 import {usePathname} from "fumadocs-core/framework";
+import {useI18n} from "fumadocs-ui/contexts/i18n";
 import {useTreeContext, useTreePath} from "fumadocs-ui/contexts/tree";
 import {useMemo} from "react";
 
@@ -208,6 +209,23 @@ export function useSidebarNodes(): PageTree.Node[] {
 /** Docs navigation (replaces the header tabs row the layout used to render). */
 export function SidebarNav() {
   const nodes = useSidebarNodes();
+  const {locale} = useI18n();
 
-  return <NodeList nodes={nodes} />;
+  return (
+    <>
+      <div className="contents" data-heroui-sidebar-sections="">
+        <NodeList nodes={nodes} />
+      </div>
+      <div data-tunepane-sidebar-sections="">
+        <SidebarSeparator>Button</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Button",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/button`,
+          }}
+        />
+      </div>
+    </>
+  );
 }

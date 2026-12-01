@@ -14,6 +14,7 @@ import netflixTheme from "@/assets/themes/netflix.png";
 import rabbitTheme from "@/assets/themes/rabbit.png";
 import skyTheme from "@/assets/themes/sky.png";
 import spotifyTheme from "@/assets/themes/spotify.png";
+import tunepaneTheme from "@/assets/themes/tunepane.png";
 
 import {DEFAULT_BASE} from "./theme-values";
 
@@ -217,6 +218,7 @@ export const themes: Array<{
   label: string;
 }> = [
   {id: "default", image: defaultTheme, label: "Default"},
+  {id: "tunepane", image: tunepaneTheme, label: "Tunepane"},
   {id: "sky", image: skyTheme, label: "Sky"},
   {id: "lavender", image: lavenderTheme, label: "Lavender"},
   {id: "mint", image: mintTheme, label: "Mint"},

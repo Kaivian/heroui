@@ -9,7 +9,7 @@ import {buttonVariants} from "fumadocs-ui/components/ui/button";
 import {Edit} from "@/components/fumadocs/ui/icons";
 import {cn} from "@/utils/cn";
 
-import {ActiveHeadingProvider} from "./active-heading";
+import {ActiveHeadingProvider, ButtonPageTOC} from "./active-heading";
 import {
   PageBreadcrumb,
   PageFooter,
@@ -30,6 +30,7 @@ interface FooterOptions extends FooterProps {
 }
 
 export interface DocsPageProps {
+  themeAwareButtonToc?: boolean;
   toc?: TOCItemType[];
   tableOfContent?: Partial<TableOfContentOptions>;
   tableOfContentPopover?: Partial<TableOfContentPopoverOptions>;
@@ -87,6 +88,7 @@ export function DocsPage({
     enabled: tocPopoverEnabled,
     ...tocPopoverOptions
   } = {},
+  themeAwareButtonToc = false,
   toc = [],
 }: DocsPageProps) {
   // disable TOC on full mode, you can still enable it with `enabled` option.
@@ -101,11 +103,14 @@ export function DocsPage({
   let wrapper = (children: ReactNode) => children;
 
   if (tocEnabled || tocPopoverEnabled) {
-    wrapper = (children) => (
-      <TOCProvider toc={toc}>
-        <ActiveHeadingProvider toc={toc}>{children}</ActiveHeadingProvider>
-      </TOCProvider>
-    );
+    wrapper = (children) =>
+      themeAwareButtonToc ? (
+        <ButtonPageTOC toc={toc}>{children}</ButtonPageTOC>
+      ) : (
+        <TOCProvider toc={toc}>
+          <ActiveHeadingProvider toc={toc}>{children}</ActiveHeadingProvider>
+        </TOCProvider>
+      );
   }
 
   return wrapper(

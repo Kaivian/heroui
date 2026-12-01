@@ -145,6 +145,7 @@
     "metaDescription": "通过可视化控件自定义 HeroUI React 主题，调整颜色、字体与圆角，实时预览组件并复制可用于生产环境的 HeroUI CSS 变量。",
     "theme": "主题",
     "custom": "自定义",
+    "myApps": "我的应用",
     "designTheme": "设计主题",
     "editTheme": "编辑主题",
     "vibrantPalette": "鲜艳调色板",
