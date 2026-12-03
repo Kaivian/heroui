@@ -1,0 +1,168 @@
+.tunepane-profile {
+  @apply w-full min-w-0 text-foreground;
+}
+.tunepane-profile--card {
+  @apply overflow-hidden rounded-xl border border-border bg-surface;
+}
+.tunepane-profile__banner {
+  container-type: inline-size;
+  height: auto;
+  min-height: 16.25rem;
+}
+.tunepane-profile__banner .banner__actions {
+  @apply flex-col items-end;
+}
+.tunepane-profile__content {
+  @apply items-center gap-7 p-7;
+  min-height: inherit;
+}
+.tunepane-profile__banner:has(.banner__actions) .tunepane-profile__content {
+  padding-right: 12rem;
+}
+.tunepane-profile__portrait {
+  @apply relative size-44 shrink-0;
+}
+.tunepane-profile__avatar,
+.tunepane-profile__portrait > img,
+.tunepane-profile__preview.button,
+.tunepane-profile__preview > img {
+  @apply size-full rounded-full p-0;
+  --avatar-radius: 9999px;
+}
+.tunepane-profile__avatar {
+  @apply text-4xl font-semibold;
+}
+.tunepane-profile__avatar-actions {
+  @apply absolute inset-x-0 bottom-2 flex justify-center;
+}
+@media (hover: hover) {
+  .tunepane-profile__portrait:not(:hover, :focus-within)
+    .tunepane-profile__avatar-actions:not([data-visible="true"]) {
+    @apply pointer-events-none opacity-0;
+  }
+}
+@media (hover: none) {
+  .tunepane-profile__banner .banner__actions[data-show-on-hover="true"] {
+    @apply pointer-events-auto opacity-100;
+  }
+}
+.tunepane-profile__identity {
+  @apply flex min-w-0 flex-col items-start text-white;
+  max-width: 100%;
+}
+.tunepane-profile__name,
+.tunepane-profile__subtitle,
+.tunepane-profile__location {
+  @apply max-w-full truncate px-2 py-1 font-semibold tracking-tight;
+  background: var(--profile-label-background, #131415);
+  color: var(--profile-secondary, #b5bbc0);
+}
+.tunepane-profile__name {
+  @apply inline-flex items-center gap-2 text-3xl text-white;
+}
+.tunepane-profile__subtitle {
+  @apply text-lg;
+}
+.tunepane-profile__location {
+  @apply mt-2 text-base;
+}
+.tunepane-profile__verification {
+  @apply inline-flex size-3.5 shrink-0 items-center justify-center rounded-full;
+  background: var(--profile-verified, #6495ff);
+}
+.tunepane-profile__label {
+  @apply truncate;
+}
+.tunepane-profile__identity .tunepane-profile__badge {
+  @apply mt-2.5 inline-flex h-auto min-h-0 max-w-full min-w-0 items-center gap-1 rounded-[3px] px-1 py-0.5 text-left text-xs font-semibold tracking-widest text-white uppercase;
+  background: var(--profile-badge, var(--border-strong-color, #424649));
+}
+.tunepane-profile__identity .tunepane-profile__badge.button,
+.tunepane-profile__identity .tunepane-profile__badge.button:is(:active, [data-pressed="true"]) {
+  transform: none;
+}
+.tunepane-profile__identity .tunepane-profile__badge:has(.tunepane-profile__editor input:focus) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tunepane-profile__identity .tunepane-profile__badge.tooltip__trigger:focus {
+  outline: none;
+  box-shadow: none;
+}
+/* Keep the editable badge aligned with read-only badges despite Button's SVG spacing. */
+.tunepane-profile__identity .tunepane-profile__badge.button > svg {
+  @apply m-0 size-3;
+}
+.tunepane-profile__editor {
+  @apply relative min-w-0;
+}
+.tunepane-profile__editor span {
+  @apply invisible whitespace-pre;
+}
+.tunepane-profile__editor input {
+  @apply absolute top-0 left-0 h-full min-w-0 border-0 bg-transparent p-0 text-left tracking-widest uppercase outline-none;
+  /* Leave room for the caret without changing the measured label width. */
+  width: calc(100% + 2px);
+  font: inherit;
+}
+.tunepane-profile__photo {
+  @apply mx-auto aspect-square max-h-[70vh] w-full max-w-[440px] rounded-xl object-cover;
+}
+@container (max-width:40rem) {
+  .tunepane-profile__content {
+    @apply flex-col justify-center gap-3 p-4;
+  }
+  .tunepane-profile__banner:has(.banner__actions) .tunepane-profile__content {
+    padding: 6rem 1rem 1rem;
+  }
+  .tunepane-profile__portrait {
+    @apply size-36;
+  }
+  .tunepane-profile__identity {
+    @apply items-center;
+  }
+  .tunepane-profile__name {
+    @apply text-2xl;
+  }
+}
+.tunepane-profile__toolbar {
+  @apply mt-4 flex flex-wrap items-center justify-between gap-4;
+}
+.tunepane-profile__navigation {
+  @apply flex h-12 min-w-0 flex-1 items-center gap-6 overflow-x-auto px-2 text-sm;
+  flex-basis: min(100%, 32rem);
+}
+.tunepane-profile__navigation > a {
+  @apply flex h-full items-center border-b-2 border-transparent font-bold whitespace-nowrap;
+  color: var(--text-secondary, var(--muted));
+}
+.tunepane-profile__navigation
+  > a:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-current="page"]) {
+  color: var(--text-primary, var(--foreground));
+}
+.tunepane-profile__navigation > a[aria-current="page"] {
+  border-color: currentColor;
+}
+.tunepane-profile__navigation
+  > a:is(:focus-visible:not([data-focused]), [data-focus-visible="true"]) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tunepane-profile__actions {
+  @apply flex flex-wrap items-center gap-4;
+}
+.tunepane-profile__body {
+  @apply grid grid-cols-1 gap-12 pt-4;
+}
+@media (min-width: 64rem) {
+  .tunepane-profile__body:has(> .tunepane-profile__sidebar) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+}
+.tunepane-profile__feed {
+  @apply min-w-0 space-y-4;
+}
+.tunepane-profile__sidebar {
+  @apply min-w-0 space-y-6;
+  overflow-wrap: anywhere;
+}

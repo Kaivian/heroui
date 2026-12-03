@@ -91,3 +91,4 @@ export * from "./toolbar";
 export * from "./tooltip";
 export * from "./waveform";
 export * from "./tunepane-navigation-bar";
+export * from "./tunepane-profile";
