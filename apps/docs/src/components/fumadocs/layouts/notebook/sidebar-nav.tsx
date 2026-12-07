@@ -225,6 +225,69 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/components/button`,
           }}
         />
+        <TreeNode
+          node={{
+            name: "CloseButton",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/close-button`,
+          }}
+        />
+        <SidebarSeparator>Forms</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "SearchField",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/search-field`,
+          }}
+        />
+        <SidebarSeparator>Navigation</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Tabs",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/tabs`,
+          }}
+        />
+        <SidebarSeparator>Overlays</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Popover",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/popover`,
+          }}
+        />
+        <SidebarSeparator>Collections</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Dropdown",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/dropdown`,
+          }}
+        />
+        <SidebarSeparator>Feedback</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Skeleton",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/skeleton`,
+          }}
+        />
+        <SidebarSeparator>Media</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Avatar",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/avatar`,
+          }}
+        />
+        <SidebarSeparator>Layout</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Navigation bar",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/layout/navigation-bar`,
+          }}
+        />
       </div>
     </>
   );

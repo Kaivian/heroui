@@ -63,6 +63,30 @@ const expectAligned = (tab: Element) => {
 };
 
 describe("Tabs (browser)", () => {
+  it("keeps Tunepane tabs at the available width as panel content changes", async () => {
+    const screen = await render(
+      <div data-design-theme="tunepane" style={{display: "flex", width: 400}}>
+        <Tabs>
+          <Tabs.ListContainer>
+            <Tabs.List aria-label="Options">
+              <Tabs.Tab id="first">A</Tabs.Tab>
+              <Tabs.Tab id="second">Details</Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
+          <Tabs.Panel id="first">Short</Tabs.Panel>
+          <Tabs.Panel id="second">A longer description for the second panel.</Tabs.Panel>
+        </Tabs>
+      </div>,
+    );
+
+    const list = screen.getByRole("tablist").element();
+
+    expect(list.getBoundingClientRect().width).toBe(400);
+    await screen.getByRole("tab", {name: "Details"}).click();
+    expect(screen.getByRole("tabpanel").element().textContent).toContain("A longer description");
+    expect(list.getBoundingClientRect().width).toBe(400);
+  });
+
   it.each(["defaultSelectedKey", "selectedKey"] as const)(
     "renders the indicator on the initially selected tab after hydrating %s",
     async (selectionProp) => {

@@ -60,3 +60,26 @@
 
 .skeleton--none {
 }
+
+[data-design-theme="tunepane"] .skeleton {
+  border-radius: 0.2rem;
+  background-color: color-mix(in oklab, var(--foreground) 12%, var(--surface));
+
+  &.skeleton--shimmer::after,
+  &.skeleton--shimmer:has(.skeleton)::before {
+    background-image: linear-gradient(
+      90deg,
+      transparent 20%,
+      color-mix(in oklab, var(--accent) 28%, transparent),
+      transparent 80%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.skeleton--pulse,
+    &::before,
+    &::after {
+      animation: none;
+    }
+  }
+}

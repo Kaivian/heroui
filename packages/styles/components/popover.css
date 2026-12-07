@@ -55,6 +55,20 @@
   }
 }
 
+[data-design-theme="tunepane"] .popover {
+  border: 1px solid color-mix(in oklab, var(--foreground) 24%, var(--overlay));
+  border-radius: 0.375rem;
+
+  .popover__dialog {
+    @apply px-4 py-3;
+  }
+
+  .popover__heading {
+    @apply font-semibold;
+    color: var(--focus);
+  }
+}
+
 /* Popover dialog */
 .popover__dialog {
   @apply p-4 outline-none;

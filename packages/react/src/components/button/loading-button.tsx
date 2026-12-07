@@ -3,7 +3,7 @@
 import type {ButtonRootProps} from "./button";
 import type {ReactNode} from "react";
 
-import {useLayoutEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 
 import {Spinner} from "../spinner";
 
@@ -14,6 +14,7 @@ export interface LoadingButtonProps extends Omit<ButtonRootProps, "children"> {
   icon: ReactNode;
   labels?: Partial<Record<LoadingButtonProps["state"], string>>;
   indicator?: "stroke" | "spinner";
+  onDoneAnimationComplete?: () => void;
 }
 
 const lap = "a8 8 0 1 0 0 16a8 8 0 1 0 0 -16";
@@ -133,6 +134,7 @@ export function LoadingButton({
   indicator = "stroke",
   isPending,
   labels,
+  onDoneAnimationComplete,
   state,
   ...props
 }: LoadingButtonProps) {
@@ -147,6 +149,10 @@ export function LoadingButton({
   const [exitingLabel, setExitingLabel] = useState<typeof lastLabel.current>(null);
   const finishing = state === "done" && indicator === "stroke" && phase !== "settled";
   const visibleState = finishing ? "loading" : state;
+
+  useEffect(() => {
+    if (visibleState === "done") onDoneAnimationComplete?.();
+  }, [visibleState, onDoneAnimationComplete]);
   const label = labels?.[visibleState]?.trim();
   const loadingIconOnly = visibleState === "loading" && !label;
   const keepIdleWidth = loadingIconOnly && Boolean(labels?.done?.trim());

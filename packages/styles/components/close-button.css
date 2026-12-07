@@ -63,3 +63,23 @@
     transform: scale(0.93);
   }
 }
+
+[data-design-theme="tunepane"] .close-button--default {
+  border-radius: 0.2rem;
+  background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+
+  &:not(:disabled, [aria-disabled="true"], [data-pending="true"]) {
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        color: var(--foreground);
+        background-color: color-mix(in oklab, var(--accent) 18%, transparent);
+      }
+    }
+
+    &:active,
+    &[data-pressed="true"] {
+      background-color: color-mix(in oklab, var(--accent) 30%, transparent);
+    }
+  }
+}

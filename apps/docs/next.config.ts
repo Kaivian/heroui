@@ -39,6 +39,7 @@ const noindexHeaders = [{key: "X-Robots-Tag", value: "noindex, nofollow"}];
 const ASSET_PREFIX = "/docs-static";
 
 const config: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1"],
   assetPrefix: ASSET_PREFIX,
   compress: true,
   experimental: {

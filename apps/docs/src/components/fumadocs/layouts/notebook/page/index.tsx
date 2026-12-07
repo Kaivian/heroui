@@ -30,6 +30,7 @@ interface FooterOptions extends FooterProps {
 }
 
 export interface DocsPageProps {
+  className?: string;
   themeAwareButtonToc?: boolean;
   toc?: TOCItemType[];
   tableOfContent?: Partial<TableOfContentOptions>;
@@ -80,6 +81,7 @@ type TableOfContentPopoverOptions = TableOfContentOptions;
 export function DocsPage({
   breadcrumb: {component: breadcrumb, enabled: breadcrumbEnabled = true, ...breadcrumbProps} = {},
   children,
+  className,
   footer = {},
   full = false,
   tableOfContent: {component: tocReplace, enabled: tocEnabled, ...tocOptions} = {},
@@ -134,6 +136,7 @@ export function DocsPage({
         className={cn(
           "flex min-w-0 flex-col gap-4 px-5 pt-8 pb-16 [grid-area:main] md:px-8 md:pt-4 xl:pt-22",
           full && "*:max-w-[1285px]",
+          className,
         )}
       >
         {!!breadcrumbEnabled && (breadcrumb ?? <PageBreadcrumb {...breadcrumbProps} />)}

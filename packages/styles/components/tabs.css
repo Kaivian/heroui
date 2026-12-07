@@ -204,6 +204,37 @@
   }
 }
 
+[data-design-theme="tunepane"] {
+  .tabs {
+    @apply w-full min-w-0;
+  }
+
+  .tabs:not(.tabs--secondary) > .tabs__list-container {
+    border-radius: 0.375rem;
+    background-color: color-mix(in oklab, var(--foreground) 6%, var(--surface));
+  }
+
+  .tabs__tab {
+    border-radius: 0.2rem;
+    font-weight: 600;
+
+    &[data-selected="true"] {
+      color: var(--accent-foreground);
+      background-color: var(--accent);
+    }
+  }
+
+  .tabs__indicator {
+    border-radius: 0.2rem;
+    background-color: var(--accent);
+    box-shadow: none;
+  }
+
+  .tabs--secondary > .tabs__list-container .tabs__tab[data-selected="true"] {
+    background-color: transparent;
+  }
+}
+
 /* Tab panel */
 .tabs__panel {
   @apply w-full p-2 outline-none;

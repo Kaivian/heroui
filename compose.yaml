@@ -1,0 +1,13 @@
+services:
+  docs:
+    build: .
+    volumes:
+      - ./apps/docs/next.config.ts:/repo/apps/docs/next.config.ts:ro
+      - ./apps/docs/source.config.ts:/repo/apps/docs/source.config.ts:ro
+    environment:
+      LOCAL_REACT_DOCS: "1"
+      RAYON_NUM_THREADS: "1"
+      UV_THREADPOOL_SIZE: "2"
+    restart: "no"
+    ports:
+      - "127.0.0.1:18606:3000"

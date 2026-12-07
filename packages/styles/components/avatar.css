@@ -99,3 +99,25 @@
 .avatar--soft .avatar__fallback--danger {
   @apply bg-danger-soft text-danger-soft-foreground;
 }
+
+[data-design-theme="tunepane"] .avatar {
+  --avatar-radius: 0.375rem;
+
+  .avatar__image {
+    object-fit: cover;
+  }
+
+  .avatar__fallback {
+    font-weight: 600;
+  }
+
+  &:not(.avatar--soft) .avatar__fallback--default {
+    background-color: #424649;
+    color: white;
+  }
+
+  &.avatar--soft .avatar__fallback--default {
+    background-color: color-mix(in oklab, var(--accent) 16%, var(--surface));
+    color: var(--focus);
+  }
+}

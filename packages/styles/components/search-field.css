@@ -185,3 +185,45 @@
 .search-field__group--full-width {
   @apply w-full;
 }
+
+[data-design-theme="tunepane"] .search-field {
+  .search-field__group {
+    --color-field-border-invalid: var(--danger);
+    --field-border: color-mix(in oklab, var(--field-foreground) 10%, transparent);
+    --field-border-hover: color-mix(in oklab, var(--field-foreground) 16%, transparent);
+    border-width: 1px;
+    border-radius: 0.2rem;
+  }
+
+  &:is([data-invalid="true"], [aria-invalid="true"]) .search-field__group {
+    --focus: var(--danger);
+    --field-border-hover: var(--danger);
+    border-color: var(--danger);
+  }
+
+  &:not([data-invalid="true"], [aria-invalid="true"]) {
+    .search-field__group:is(:focus-within, [data-focus-within="true"]) {
+      @apply ring-1;
+      --tw-ring-color: color-mix(in oklab, var(--focus) 35%, transparent);
+      border-color: color-mix(in oklab, var(--focus) 65%, transparent);
+
+      .search-field__search-icon {
+        color: var(--focus);
+      }
+    }
+  }
+
+  .search-field__input {
+    caret-color: var(--focus);
+  }
+
+  .search-field__clear-button {
+    border-radius: 0.2rem;
+
+    @media (hover: hover) {
+      &:is(:hover, [data-hovered="true"]):not(:disabled) {
+        background-color: color-mix(in oklab, var(--accent) 24%, var(--field));
+      }
+    }
+  }
+}
