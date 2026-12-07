@@ -158,6 +158,11 @@
 
   [data-slot="dropdown-menu"] {
     padding: 0.25rem;
+
+    [data-slot="separator"] {
+      margin: 0.25rem -0.25rem;
+      width: calc(100% + 0.5rem);
+    }
   }
 
   [data-slot="menu-item"] {

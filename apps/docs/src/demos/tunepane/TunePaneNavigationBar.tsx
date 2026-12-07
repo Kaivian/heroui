@@ -5,7 +5,6 @@ import type {ReactNode} from "react";
 import {
   Avatar,
   Button,
-  Description,
   Dropdown,
   Label,
   LoadingButton,
@@ -13,28 +12,38 @@ import {
   SearchField,
   Separator,
   Surface,
+  TArtistStudio,
+  TBenefits,
+  TDistribute,
+  TLikes,
+  TProfile,
+  TTracks,
+  TWhoToFollow,
   Tabs,
+  TunepaneCredit,
+  TunepanePro,
 } from "@heroui/react";
-import {Bell, ChevronDown, Ellipsis, LogIn, Mail, Upload} from "lucide-react";
+import {Bell, ChevronDown, Ellipsis, LogIn, Mail, Plus, Upload} from "lucide-react";
 import {motion, useReducedMotion} from "motion/react";
-import {useCallback, useLayoutEffect, useRef, useState} from "react";
+import {Fragment, useCallback, useLayoutEffect, useRef, useState} from "react";
+
+import {TunePaneMessagesPanel, TunePaneNotificationsPanel} from "./TunePaneInboxPanels";
 
 const accountItems = [
-  "Tunepane Credits",
-  "Profile",
-  "Artist Studio",
-  "Likes",
-  "Who to follow",
-  "Try Tunepane Pro",
-  "Benefits",
-  "Tracks",
-  "Distribute",
-];
+  {icon: TProfile, label: "Profile"},
+  {icon: TArtistStudio, label: "Artist Studio"},
+  {icon: TLikes, label: "Likes"},
+  {icon: TWhoToFollow, label: "Who to follow"},
+  {icon: TunepanePro, label: "Try Tunepane Pro"},
+  {icon: TBenefits, label: "Benefits"},
+  {icon: TTracks, label: "Tracks"},
+  {icon: TDistribute, label: "Distribute"},
+] as const;
 const moreGroups = [
   ["About us", "Legal", "Copyright"],
   ["Mobile apps", "Artist Membership", "Newsroom", "Jobs", "Developers", "Tunepane Store"],
   ["Support", "Keyboard shortcuts"],
-  ["Tunepane Pro & plans", "Settings", "Sign out"],
+  ["Subscription", "Settings", "Sign out"],
 ];
 
 function menuItem(label: string) {
@@ -45,7 +54,7 @@ function menuItem(label: string) {
   );
 }
 
-type NavigationUser = {name: string; slug: string; avatarUrl?: string};
+type NavigationUser = {name: string; slug: string; avatarUrl?: string; credits?: number};
 
 function useNavbarOverlay() {
   const [trigger, triggerRef] = useState<HTMLButtonElement | null>(null);
@@ -72,7 +81,28 @@ function useNavbarOverlay() {
       };
 
       update();
-      const observer = new ResizeObserver(update);
+      const lastWidths = new WeakMap<Element, number>();
+      const observer = new ResizeObserver((entries) => {
+        let widthChanged = false;
+
+        for (const entry of entries) {
+          const nextWidth = entry.contentRect.width;
+
+          if (!lastWidths.has(entry.target)) {
+            lastWidths.set(entry.target, nextWidth);
+            continue;
+          }
+
+          if (lastWidths.get(entry.target) !== nextWidth) {
+            lastWidths.set(entry.target, nextWidth);
+            widthChanged = true;
+          }
+        }
+
+        if (widthChanged) {
+          update();
+        }
+      });
 
       observer.observe(nav);
       observer.observe(menu);
@@ -93,6 +123,7 @@ export interface TunePaneNavigationBarProps {
   user?: NavigationUser;
   onAction?: (item: string) => void;
   onSearch?: (query: string) => void;
+  mockData?: boolean;
   notifications?: ReactNode;
   messages?: ReactNode;
 }
@@ -110,26 +141,47 @@ function InboxPopover({
   children,
   icon: Icon,
   label,
+  popoverClassName,
+  renderPanel,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   label: string;
   icon: typeof Bell;
+  popoverClassName?: string;
+  renderPanel?: (close: () => void) => ReactNode;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   const {
     crossOffset: overlayOffset,
     setPopover: overlayPopover,
     triggerRef: overlayTrigger,
   } = useNavbarOverlay();
+  const close = useCallback(() => setIsOpen(false), []);
+  const useCustomPanel = children === undefined && renderPanel !== undefined;
 
   return (
-    <Popover>
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button ref={overlayTrigger} isIconOnly aria-label={label} variant="ghost">
         <Icon />
       </Button>
-      <Popover.Content ref={overlayPopover} crossOffset={overlayOffset} placement="bottom">
-        <Popover.Dialog>
-          <Popover.Heading>{label}</Popover.Heading>
-          <div>{children}</div>
+      <Popover.Content
+        ref={overlayPopover}
+        className={useCustomPanel ? popoverClassName : undefined}
+        crossOffset={overlayOffset}
+        placement="bottom"
+      >
+        <Popover.Dialog
+          aria-label={useCustomPanel ? label : undefined}
+          className={useCustomPanel ? "p-0" : undefined}
+        >
+          {useCustomPanel ? (
+            renderPanel(close)
+          ) : (
+            <>
+              <Popover.Heading>{label}</Popover.Heading>
+              <div>{children}</div>
+            </>
+          )}
         </Popover.Dialog>
       </Popover.Content>
     </Popover>
@@ -137,8 +189,9 @@ function InboxPopover({
 }
 
 export function TunePaneNavigationBar({
-  messages = "No messages yet.",
-  notifications = "No notifications yet.",
+  messages,
+  mockData = true,
+  notifications,
   onAction,
   onSearch,
   onSignIn,
@@ -202,7 +255,7 @@ export function TunePaneNavigationBar({
           <Button
             isIconOnly
             aria-label="Tunepane home"
-
+            className="[transform:none] cursor-pointer bg-transparent transition-none hover:bg-transparent active:[transform:none] active:bg-transparent active:will-change-auto data-[hovered=true]:bg-transparent data-[pressed=true]:[transform:none] data-[pressed=true]:bg-transparent data-[pressed=true]:will-change-auto"
             variant="ghost"
             onPress={() => select("Discover")}
           >
@@ -221,7 +274,7 @@ export function TunePaneNavigationBar({
             <Tabs
               className="w-auto min-w-0"
               selectedKey={active}
-              variant="secondary"
+              variant="tertiary"
               onSelectionChange={(key) => select(String(key))}
             >
               <Tabs.ListContainer>
@@ -267,10 +320,36 @@ export function TunePaneNavigationBar({
             <Button variant="primary" onPress={() => onAction?.("Upload")}>
               <Upload /> Upload
             </Button>
-            <InboxPopover icon={Bell} label="Notifications">
+            <InboxPopover
+              icon={Bell}
+              label="Notifications"
+              popoverClassName="w-[min(24rem,calc(100vw-2rem))]"
+              renderPanel={(close) => (
+                <TunePaneNotificationsPanel
+                  mockData={mockData}
+                  onAction={(action) => {
+                    close();
+                    onAction?.(action);
+                  }}
+                />
+              )}
+            >
               {notifications}
             </InboxPopover>
-            <InboxPopover icon={Mail} label="Messages">
+            <InboxPopover
+              icon={Mail}
+              label="Messages"
+              popoverClassName="w-[min(24rem,calc(100vw-2rem))]"
+              renderPanel={(close) => (
+                <TunePaneMessagesPanel
+                  mockData={mockData}
+                  onAction={(action) => {
+                    close();
+                    onAction?.(action);
+                  }}
+                />
+              )}
+            >
               {messages}
             </InboxPopover>
             <motion.div
@@ -308,19 +387,44 @@ export function TunePaneNavigationBar({
                       crossOffset={accountMenuOffset}
                       placement="bottom"
                     >
-                      <div className="flex items-center gap-2 px-3 py-2">
+                      <div className="flex items-center gap-2.5 px-3 pt-2.5 pb-1.5">
                         <UserAvatar user={user} />
-                        <div className="flex flex-col items-start">
-                          <Label>{user.name}</Label>
-                          <Description>@{user.slug}</Description>
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="truncate text-sm font-semibold text-foreground">
+                            {user.name}
+                          </span>
+                          <span className="truncate text-xs text-muted">@{user.slug}</span>
                         </div>
                       </div>
-                      <Separator />
                       <Dropdown.Menu
                         aria-label="Account"
                         onAction={(key) => onAction?.(String(key))}
                       >
-                        {accountItems.map(menuItem)}
+                        <Dropdown.Section>
+                          <Dropdown.Item
+                            className="gap-3 py-2"
+                            id={`${user.credits ?? 0} Credits`}
+                            textValue={`${user.credits ?? 0} Credits`}
+                          >
+                            <TunepaneCredit className="size-5 shrink-0 text-foreground" />
+                            <Label>{`${user.credits ?? 0} Credits`}</Label>
+                            <Plus aria-hidden className="ms-auto size-4 shrink-0 text-accent" />
+                          </Dropdown.Item>
+                        </Dropdown.Section>
+                        <Separator variant="secondary" />
+                        <Dropdown.Section>
+                          {accountItems.map(({icon: ItemIcon, label}) => (
+                            <Dropdown.Item
+                              key={label}
+                              className="gap-3 py-2"
+                              id={label}
+                              textValue={label}
+                            >
+                              <ItemIcon aria-hidden className="size-4 shrink-0 text-muted" />
+                              <Label>{label}</Label>
+                            </Dropdown.Item>
+                          ))}
+                        </Dropdown.Section>
                       </Dropdown.Menu>
                     </Dropdown.Popover>
                   </Dropdown>
@@ -360,8 +464,11 @@ export function TunePaneNavigationBar({
                   aria-label="More options"
                   onAction={(key) => onAction?.(String(key))}
                 >
-                  {moreGroups.map((group) => (
-                    <Dropdown.Section key={group[0]}>{group.map(menuItem)}</Dropdown.Section>
+                  {moreGroups.map((group, index) => (
+                    <Fragment key={group[0]}>
+                      {index > 0 ? <Separator variant="secondary" /> : null}
+                      <Dropdown.Section>{group.map(menuItem)}</Dropdown.Section>
+                    </Fragment>
                   ))}
                 </Dropdown.Menu>
               </Dropdown.Popover>

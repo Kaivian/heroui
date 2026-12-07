@@ -79,6 +79,7 @@
     "(pickers)/combo-box",
     "(pickers)/select",
     "---排版---",
+    "(typography)/code-block",
     "(typography)/kbd",
     "(typography)/typography",
     "---数据展示---",

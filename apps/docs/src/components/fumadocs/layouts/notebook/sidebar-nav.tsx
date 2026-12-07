@@ -240,6 +240,14 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/components/search-field`,
           }}
         />
+        <SidebarSeparator>Controls</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Switch",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/switch`,
+          }}
+        />
         <SidebarSeparator>Navigation</SidebarSeparator>
         <TreeNode
           node={{
@@ -249,6 +257,20 @@ export function SidebarNav() {
           }}
         />
         <SidebarSeparator>Overlays</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Drawer",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/drawer`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Modal",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/modal`,
+          }}
+        />
         <TreeNode
           node={{
             name: "Popover",
@@ -280,7 +302,45 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/components/avatar`,
           }}
         />
+        <SidebarSeparator>Typography</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Typography",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/typography`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Code Block",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/code-block`,
+          }}
+        />
         <SidebarSeparator>Layout</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Separator",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/separator`,
+          }}
+        />
+        <SidebarSeparator>Icon</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Icon",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/icon/icon`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "3D icon",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/icon/3d-icon`,
+          }}
+        />
+        <SidebarSeparator>Tunepane</SidebarSeparator>
         <TreeNode
           node={{
             name: "Navigation bar",

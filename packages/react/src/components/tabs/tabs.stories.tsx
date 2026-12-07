@@ -12,6 +12,10 @@ const meta = {
       control: {type: "select"},
       options: ["start", "center", "end"],
     },
+    variant: {
+      control: {type: "select"},
+      options: ["primary", "secondary", "tertiary"],
+    },
   },
   component: Tabs,
   parameters: {
@@ -595,4 +599,21 @@ export const SecondaryVertical: Story = {
     variant: "secondary",
   },
   render: SecondaryVerticalTemplate,
+};
+
+export const Tertiary: Story = {
+  args: {
+    children: null,
+    variant: "tertiary",
+  },
+  render: DefaultTemplate,
+};
+
+export const TertiaryVertical: Story = {
+  args: {
+    children: null,
+    orientation: "vertical",
+    variant: "tertiary",
+  },
+  render: VerticalTemplate,
 };

@@ -87,6 +87,20 @@ export default () => (
   name="tabs-secondary-vertical"
 />
 
+### 三级类型
+
+<ComponentPreview
+  isBgSolid
+  name="tabs-tertiary"
+/>
+
+### 三级类型（垂直）
+
+<ComponentPreview
+  isBgSolid
+  name="tabs-tertiary-vertical"
+/>
+
 ### 对齐方式
 
 标签内容默认居中。使用 `align` 可将其对齐到 `start` 或 `end`，这在垂直的侧边栏式导航中尤其有用。单个标签仍可通过 `Tabs.Tab` 上的 `className` 覆盖。
@@ -161,7 +175,8 @@ Tabs 组件使用以下 CSS 类（[查看源码样式](https://github.com/heroui
 - `.tabs[data-orientation="vertical"]` - 垂直标签布局
 
 #### 变体类 [!toc]
-- `.tabs--secondary` - 次要类型变体，使用下划线指示器
+- `.tabs--secondary` - 次要类型变体，使用下划线指示器与轨道边框
+- `.tabs--tertiary` - 三级类型变体，使用下划线指示器且无轨道边框
 
 #### 对齐类 [!toc]
 - `.tabs--align-start` - 标签内容对齐到起始侧
@@ -182,7 +197,7 @@ Tabs 组件使用以下 CSS 类（[查看源码样式](https://github.com/heroui
 
 | Prop | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
-| `variant` | `"primary" \| "secondary"` | `"primary"` | 视觉样式变体。Primary 使用填充指示器，Secondary 使用下划线指示器 |
+| `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | 视觉样式变体。Primary 使用填充指示器，Secondary 使用带轨道边框的下划线指示器，Tertiary 使用无轨道边框的下划线指示器 |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 标签布局方向 |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | 每个标签内部内容的对齐方式 |
 | `selectedKey` | `string` | - | 受控选中标签的 key |

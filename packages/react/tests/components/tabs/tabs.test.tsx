@@ -59,13 +59,16 @@ describe("Tabs", () => {
     expect(document.querySelector('[data-slot="tabs-panel"]')).not.toBeNull();
   });
 
-  it("exposes variant BEM modifier", async () => {
-    await renderTabs({variant: "secondary"});
+  it.each(["secondary", "tertiary"] as const)(
+    "exposes %s variant BEM modifier",
+    async (variant) => {
+      await renderTabs({variant});
 
-    expect(screen.getByTestId("tabs").className).toEqual(
-      expect.stringContaining("tabs--secondary"),
-    );
-  });
+      expect(screen.getByTestId("tabs").className).toEqual(
+        expect.stringContaining(`tabs--${variant}`),
+      );
+    },
+  );
 
   it("exposes align BEM modifier", async () => {
     await renderTabs({align: "start"});

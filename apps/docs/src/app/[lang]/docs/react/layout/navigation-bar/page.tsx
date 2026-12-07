@@ -4,16 +4,17 @@ import {join} from "node:path";
 import {CollapsibleCode} from "@/components/collapsible-code";
 import {DocsDescription, DocsPage, DocsTitle} from "@/components/fumadocs/layouts/notebook/page";
 
+import {MobilePreview} from "./mobile-preview";
 import {Preview} from "./preview";
 
 export const metadata = {title: "Navigation bar · Tunepane"};
 
 export default async function Page({params}: {params: Promise<{lang: string}>}) {
   const {lang} = await params;
-  const code = await readFile(
-    join(process.cwd(), "src/demos/tunepane/TunePaneNavigationBar.tsx"),
-    "utf8",
-  );
+  const [code, mobileCode] = await Promise.all([
+    readFile(join(process.cwd(), "src/demos/tunepane/TunePaneNavigationBar.tsx"), "utf8"),
+    readFile(join(process.cwd(), "src/demos/tunepane/TunePaneMobileNavigation.tsx"), "utf8"),
+  ]);
 
   return (
     <DocsPage
@@ -29,8 +30,24 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
           : "A Tunepane layout composed from the theme’s buttons, search field, avatar, dropdowns, and popovers."}
       </DocsDescription>
       <Preview />
-      <h2 className="mt-4 text-xl font-semibold">Example code</h2>
-      <CollapsibleCode code={code} title="TunePaneNavigationBar.tsx" />
+      <section className="mt-10 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight">Mobile</h2>
+          <p className="text-sm text-muted">
+            {lang === "cn"
+              ? "移动端底部标签栏，含紧凑顶部栏、底部抽屉与迷你播放器，在模拟手机中预览。"
+              : "Bottom tab bar with compact top bar, bottom sheets and a mini player, previewed in a simulated phone."}
+          </p>
+        </div>
+        <MobilePreview />
+      </section>
+      <section className="mt-8 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold tracking-tight">Example code</h2>
+        </div>
+        <CollapsibleCode code={code} title="TunePaneNavigationBar.tsx" />
+        <CollapsibleCode code={mobileCode} title="TunePaneMobileNavigation.tsx" />
+      </section>
     </DocsPage>
   );
 }

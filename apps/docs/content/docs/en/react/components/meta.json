@@ -79,6 +79,7 @@
     "(pickers)/combo-box",
     "(pickers)/select",
     "---Typography---",
+    "(typography)/code-block",
     "(typography)/kbd",
     "(typography)/typography",
     "---Data Display---",

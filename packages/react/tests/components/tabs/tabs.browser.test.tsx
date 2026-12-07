@@ -63,6 +63,36 @@ const expectAligned = (tab: Element) => {
 };
 
 describe("Tabs (browser)", () => {
+  it("renders tertiary variant with an underline indicator and without the container track border", async () => {
+    const screen = await render(
+      <>
+        <Example data-testid="secondary-tabs" variant="secondary" />
+        <Example data-testid="tertiary-tabs" variant="tertiary" />
+      </>,
+    );
+
+    await nextFrames();
+
+    const secondaryContainer = screen
+      .getByTestId("secondary-tabs")
+      .element()
+      .querySelector('[data-slot="tabs-list-container"]')!;
+    const tertiaryContainer = screen
+      .getByTestId("tertiary-tabs")
+      .element()
+      .querySelector('[data-slot="tabs-list-container"]')!;
+
+    expect(getComputedStyle(secondaryContainer).borderBottomWidth).toBe("1px");
+    expect(getComputedStyle(tertiaryContainer).borderBottomWidth).toBe("0px");
+    expect(getComputedStyle(tertiaryContainer).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+
+    const tertiaryIndicator = indicatorOf(
+      screen.getByTestId("tertiary-tabs").element().querySelector('[data-selected="true"]')!,
+    );
+
+    expect(getComputedStyle(tertiaryIndicator).height).toBe("2px");
+  });
+
   it("keeps Tunepane tabs at the available width as panel content changes", async () => {
     const screen = await render(
       <div data-design-theme="tunepane" style={{display: "flex", width: 400}}>

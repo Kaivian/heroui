@@ -1,0 +1,26 @@
+import {DocsDescription, DocsPage, DocsTitle} from "@/components/fumadocs/layouts/notebook/page";
+
+import {Preview} from "./preview";
+
+export const metadata = {title: "Icon · Tunepane"};
+
+export default async function Page({params}: {params: Promise<{lang: string}>}) {
+  const {lang} = await params;
+
+  return (
+    <DocsPage
+      full
+      breadcrumb={{enabled: false}}
+      className="mx-auto w-[calc(100%-2rem)] max-w-7xl px-0 [grid-area:main/2/main/-1] sm:w-[calc(100%-3rem)] md:px-0 lg:w-[calc(100%-4rem)]"
+      footer={{enabled: false}}
+    >
+      <DocsTitle>Icon</DocsTitle>
+      <DocsDescription>
+        {lang === "cn"
+          ? "Tunepane 主题专属图标集合，支持通过 className 与 fill 自定义。"
+          : "Brand and status icons crafted for the Tunepane theme, customizable via className and fill."}
+      </DocsDescription>
+      <Preview />
+    </DocsPage>
+  );
+}

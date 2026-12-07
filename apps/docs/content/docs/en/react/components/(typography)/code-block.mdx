@@ -1,0 +1,94 @@
+---
+title: Code Block
+description: Syntax-highlighted code blocks with language labels and copy actions.
+links:
+  source: code-block/code-block.tsx
+  styles: code-block.css
+---
+
+## Usage
+
+Use `CodeBlock` for fenced code output, tool snippets, and AI-generated examples.
+
+<ComponentPreview name="code-block-default" />
+
+## Anatomy
+
+<Callout type="info">
+  `CodeBlock` uses `shiki` as an optional peer dependency. Apps that do not render `CodeBlock` never need `shiki` installed, and if `shiki` is unavailable `CodeBlock.Code` gracefully renders plain `&lt;pre&gt;&lt;code&gt;` output.
+</Callout>
+
+```tsx
+import {CodeBlock} from "@heroui/react";
+
+<CodeBlock>
+  <CodeBlock.Header> {/* Optional */}
+    <span>typescript</span>
+    <CodeBlock.CopyButton code={code} /> {/* Optional */}
+  </CodeBlock.Header>
+  <CodeBlock.Code code={code} language="typescript" />
+</CodeBlock>;
+```
+
+## Examples
+
+### Languages
+
+<ComponentPreview name="code-block-languages" />
+
+### Without Header
+
+<ComponentPreview name="code-block-without-header" />
+
+### Custom Theme
+
+<ComponentPreview name="code-block-custom-theme" />
+
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
+### CSS Classes
+
+The Code Block component uses these CSS classes ([View source styles](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/code-block.css)):
+
+#### Base Classes [!toc]
+
+- `.code-block`: Root code block surface
+- `.code-block__header`: Header row
+- `.code-block__code`: Code scroll region
+- `.code-block__copy-button`: Copy/check icon button
+
+## API Reference
+
+### CodeBlock
+
+Root container. Also supports native `div` props.
+
+### CodeBlock.Header
+
+Header slot for language labels and actions. Also supports native `div` props.
+
+### CodeBlock.Code
+
+| Prop       | Type     | Default       | Description       |
+| ---------- | -------- | ------------- | ----------------- |
+| `code`     | `string` | -             | Code to render    |
+| `language` | `string` | `'plaintext'` | Shiki language id |
+| `theme`    | `string` | -             | Shiki theme       |
+
+Also supports native `div` props.
+
+### CodeBlock.CopyButton
+
+| Prop         | Type     | Default       | Description              |
+| ------------ | -------- | ------------- | ------------------------ |
+| `code`       | `string` | -             | Code copied to clipboard |
+| `aria-label` | `string` | `'Copy code'` | Accessible label         |
+| `className`  | `string` | -             | Additional class         |
+
+Also supports native `button` props.
+
+## Related Components
+
+<RelatedComponents component="code-block" />

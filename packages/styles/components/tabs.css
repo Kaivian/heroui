@@ -209,7 +209,7 @@
     @apply w-full min-w-0;
   }
 
-  .tabs:not(.tabs--secondary) > .tabs__list-container {
+  .tabs:not(.tabs--secondary, .tabs--tertiary) > .tabs__list-container {
     border-radius: 0.375rem;
     background-color: color-mix(in oklab, var(--foreground) 6%, var(--surface));
   }
@@ -230,7 +230,7 @@
     box-shadow: none;
   }
 
-  .tabs--secondary > .tabs__list-container .tabs__tab[data-selected="true"] {
+  :is(.tabs--secondary, .tabs--tertiary) > .tabs__list-container .tabs__tab[data-selected="true"] {
     background-color: transparent;
   }
 }
@@ -276,10 +276,10 @@
 }
 
 /* ==========================================================================
-   Secondary Variant
+   Secondary & Tertiary Variants
    ========================================================================== */
 
-.tabs--secondary {
+:is(.tabs--secondary, .tabs--tertiary) {
   /* Container - flat, no pill. Underline on container (not list) so it stays
      stable when the inner list scrolls horizontally inside the ScrollShadow. */
   > .tabs__list-container {
@@ -290,12 +290,12 @@
       @apply p-0;
     }
 
-    /* Hide separators in secondary variant */
+    /* Hide separators in secondary and tertiary variants */
     .tabs__separator {
       @apply hidden;
     }
 
-    /* Tab - adjust for secondary variant */
+    /* Tab - adjust for secondary and tertiary variants */
     .tabs__tab {
       @apply rounded-none;
 
@@ -311,21 +311,30 @@
     }
   }
 
-  /* Horizontal orientation - bottom border + bottom line indicator */
+  /* Horizontal orientation - bottom line indicator */
   &[data-orientation="horizontal"] > .tabs__list-container {
-    @apply border-b border-border;
-
     .tabs__indicator {
       @apply top-auto bottom-0 h-0.5;
     }
   }
 
-  /* Vertical orientation - left border + left line indicator */
+  /* Vertical orientation - left line indicator */
   &[data-orientation="vertical"] > .tabs__list-container {
-    @apply border-s border-border;
-
     .tabs__indicator {
       @apply start-0 top-0 h-full w-0.5;
     }
+  }
+}
+
+/* Secondary variant adds a subtle track border across the full list container */
+.tabs--secondary {
+  /* Horizontal orientation - bottom border */
+  &[data-orientation="horizontal"] > .tabs__list-container {
+    @apply border-b border-border;
+  }
+
+  /* Vertical orientation - left border */
+  &[data-orientation="vertical"] > .tabs__list-container {
+    @apply border-s border-border;
   }
 }

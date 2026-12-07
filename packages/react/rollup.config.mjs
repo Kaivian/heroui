@@ -52,6 +52,7 @@ const external = [
   /^@internationalized\//,
   /^react-aria($|\/)/,
   /^react-aria-components($|\/)/,
+  /^shiki($|\/)/,
   /^tailwind-variants/,
 ];
 

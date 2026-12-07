@@ -1,17 +1,39 @@
 "use client";
 
 import {ChevronDown} from "@gravity-ui/icons";
+import {Switch} from "@heroui/react";
 import {useI18n} from "fumadocs-ui/contexts/i18n";
 
 import {HeroUIDocsAgentTrigger} from "@/components/ai/heroui-docs-agent-trigger";
 import {LanguageToggle} from "@/components/fumadocs/ui/language-toggle";
 import {SearchToggle} from "@/components/fumadocs/ui/search-toggle";
 import {GitHubLinkSmall} from "@/components/github-link";
+import {useMockData} from "@/hooks/use-mock-data";
 import {cn} from "@/utils/cn";
 
 import {AppearancePill} from "./appearance-pill";
 
 const ICON_BUTTON = "docs-pill docs-pill-segment size-8 min-w-0 [&_svg]:size-4";
+
+function MockDataPill() {
+  const {enabled, setEnabled} = useMockData();
+
+  return (
+    <div
+      className="docs-pill flex h-8 items-center gap-2 px-2.5 text-xs font-medium text-(--docs-fg)"
+      data-mock-data-pill=""
+    >
+      <Switch aria-label="Mock data" isSelected={enabled} size="sm" onChange={setEnabled}>
+        <Switch.Content className="gap-2 text-xs font-medium text-inherit">
+          <span className="whitespace-nowrap">Mock data</span>
+          <Switch.Control className="ring-1 ring-(--docs-divider)">
+            <Switch.Thumb />
+          </Switch.Control>
+        </Switch.Content>
+      </Switch>
+    </div>
+  );
+}
 
 function LanguagePill() {
   const {locale} = useI18n();
@@ -47,6 +69,7 @@ export function DocsActions({
       {!compact && showAI ? <HeroUIDocsAgentTrigger className={ICON_BUTTON} /> : null}
       <GitHubLinkSmall className="docs-pill docs-pill-segment h-8 gap-1.5 px-3 text-xs font-medium [&_svg]:size-3.5" />
       <LanguagePill />
+      <MockDataPill />
       <AppearancePill />
     </div>
   );

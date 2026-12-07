@@ -2679,6 +2679,14 @@ export const demos: Record<string, DemoItem> = {
     loader: () => import("./tabs/secondary-vertical").then((m) => m.SecondaryVertical),
     file: "en/tabs/secondary-vertical.tsx",
   },
+  "tabs-tertiary": {
+    loader: () => import("./tabs/tertiary").then((m) => m.Tertiary),
+    file: "en/tabs/tertiary.tsx",
+  },
+  "tabs-tertiary-vertical": {
+    loader: () => import("./tabs/tertiary-vertical").then((m) => m.TertiaryVertical),
+    file: "en/tabs/tertiary-vertical.tsx",
+  },
   "tabs-vertical-alignment": {
     loader: () => import("./tabs/vertical-alignment").then((m) => m.VerticalAlignment),
     file: "en/tabs/vertical-alignment.tsx",
@@ -3083,6 +3091,24 @@ export const demos: Record<string, DemoItem> = {
   "typography-custom-styles": {
     loader: () => import("./typography/custom-styles").then((m) => m.CustomStyles),
     file: "en/typography/custom-styles.tsx",
+  },
+
+  // CodeBlock Demo
+  "code-block-default": {
+    loader: () => import("./code-block/default").then((m) => m.Default),
+    file: "en/code-block/default.tsx",
+  },
+  "code-block-languages": {
+    loader: () => import("./code-block/languages").then((m) => m.Languages),
+    file: "en/code-block/languages.tsx",
+  },
+  "code-block-without-header": {
+    loader: () => import("./code-block/without-header").then((m) => m.WithoutHeader),
+    file: "en/code-block/without-header.tsx",
+  },
+  "code-block-custom-theme": {
+    loader: () => import("./code-block/custom-theme").then((m) => m.CustomTheme),
+    file: "en/code-block/custom-theme.tsx",
   },
 
   // Release Demos

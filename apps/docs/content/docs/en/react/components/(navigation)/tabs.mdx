@@ -85,6 +85,20 @@ Add `<Tabs.Separator />` inside each `<Tabs.Tab>` (except the first) to display 
   name="tabs-secondary-vertical"
 />
 
+### Tertiary Variant
+
+<ComponentPreview
+  isBgSolid
+  name="tabs-tertiary"
+/>
+
+### Tertiary Variant Vertical
+
+<ComponentPreview
+  isBgSolid
+  name="tabs-tertiary-vertical"
+/>
+
 ### Alignment
 
 Tab content is centered by default. Use `align` to align it to the `start` or `end` instead, which is
@@ -162,7 +176,8 @@ The Tabs component uses these CSS classes ([View source styles](https://github.c
 - `.tabs[data-orientation="vertical"]` - Vertical tab layout
 
 #### Variant Classes [!toc]
-- `.tabs--secondary` - Secondary variant with underline indicator
+- `.tabs--secondary` - Secondary variant with underline indicator and track border
+- `.tabs--tertiary` - Tertiary variant with underline indicator and no track border
 
 #### Alignment Classes [!toc]
 - `.tabs--align-start` - Aligns tab content to the start
@@ -183,7 +198,7 @@ The component supports both CSS pseudo-classes and data attributes:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual style variant. Primary uses a filled indicator, secondary uses an underline indicator |
+| `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | Visual style variant. Primary uses a filled indicator, secondary uses an underline indicator with a track border, and tertiary uses an underline indicator without a track border |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Tab layout orientation |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment of the content inside each tab |
 | `selectedKey` | `string` | - | Controlled selected tab key |

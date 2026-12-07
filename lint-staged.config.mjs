@@ -16,7 +16,10 @@ const removeIgnoredFilesNew = async (files) => {
     const relativePaths = files.map((file) => relative(cwd, file));
     const isIgnored = await Promise.all(relativePaths.map((file) => eslint.isPathIgnored(file)));
 
-    return files.filter((_, i) => !isIgnored[i]).join(" ");
+    return files
+      .filter((_, i) => !isIgnored[i])
+      .map((file) => JSON.stringify(file))
+      .join(" ");
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);
@@ -50,6 +53,8 @@ const lintStaged = {
       // use ESLint with experimental configuration file resolution
       const filesToLint = await removeIgnoredFilesNew(files);
 
+      if (!filesToLint) return [];
+
       return [
         `eslint --flag v10_config_lookup_from_file --max-warnings=0 --no-warn-ignored --fix ${filesToLint}`,
       ];
@@ -79,7 +84,7 @@ const lintStaged = {
 
         if (filesToLint.length) {
           commands.push(
-            `eslint --config ${configPath} --max-warnings=0 --fix ${filesToLint.join(" ")}`,
+            `eslint --config ${JSON.stringify(configPath)} --max-warnings=0 --fix ${filesToLint.map((file) => JSON.stringify(file)).join(" ")}`,
           );
         }
       }
@@ -91,7 +96,9 @@ const lintStaged = {
   },
 
   "**/*.{html,css,scss,json,jsonc,md,mdx}": async (files) => {
-    return [`prettier --ignore-path .prettierignore --write ${files.join(" ")}`];
+    return [
+      `prettier --ignore-path .prettierignore --write ${files.map((file) => JSON.stringify(file)).join(" ")}`,
+    ];
   },
 };
 

@@ -3,8 +3,10 @@
 import {useEffect, useState} from "react";
 
 import {TunePaneNavigationBar} from "@/demos/tunepane/TunePaneNavigationBar";
+import {useMockData} from "@/hooks/use-mock-data";
 
 export function Preview() {
+  const {enabled: mockData} = useMockData();
   const [status, setStatus] = useState("");
   const [session, setSession] = useState<"guest" | "pending" | "signed-in">("guest");
 
@@ -18,6 +20,7 @@ export function Preview() {
   return (
     <div>
       <TunePaneNavigationBar
+        mockData={mockData}
         signedIn={session === "signed-in"}
         signingIn={session === "pending"}
         onSearch={(query) => setStatus(`Search: ${query}`)}

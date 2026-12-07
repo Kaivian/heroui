@@ -29,3 +29,7 @@
 .separator--tertiary {
   @apply bg-separator-tertiary;
 }
+
+[data-design-theme="tunepane"] .separator {
+  border-radius: 0;
+}

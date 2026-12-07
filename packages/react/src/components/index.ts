@@ -16,6 +16,7 @@ export * from "./card";
 export * from "./checkbox";
 export * from "./checkbox-group";
 export * from "./chip";
+export * from "./code-block";
 export * from "./color-area";
 export * from "./color-field";
 export * from "./color-picker";
@@ -96,6 +97,7 @@ export * from "./calendar-year-picker";
 //  Icons
 //  ===================================
 export * from "./icons";
+export * from "./tunepane-icons";
 
 //  ===================================
 //  React Aria Components

@@ -982,12 +982,26 @@ code {
     @apply rounded-none border-none bg-transparent! px-4 pt-4 pb-4;
   }
 
-  .line {
-    @apply pl-0!;
-  }
-
   [role="region"] {
     max-height: 75vh;
+  }
+}
+
+#nd-page .code-section .docs-code-block .line {
+  padding-inline: 0;
+}
+
+#nd-page .is-isolated .shiki {
+  margin-block: 0;
+}
+
+.code-block .code-block__code .shiki {
+  --padding-left: 0;
+  --padding-right: 0;
+
+  .line {
+    padding-left: 0;
+    padding-right: 0;
   }
 }
 
@@ -1000,10 +1014,12 @@ code {
   code .line::before {
     content: counter(step);
     counter-increment: step;
-    width: 0.75rem;
+    width: 1.75rem;
     margin-right: 1.25rem;
     display: inline-block;
     text-align: right;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
     color: var(--docs-line-number);
   }
 }

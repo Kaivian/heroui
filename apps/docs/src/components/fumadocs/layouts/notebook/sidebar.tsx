@@ -15,7 +15,7 @@ const itemVariants = tv({
   variants: {
     variant: {
       button: "cursor-(--cursor-interactive) hover:bg-(--docs-item-hover)",
-      link: "hover:bg-(--docs-item-hover) data-[active=true]:bg-(--docs-item-active) data-[active=true]:font-semibold data-[active=true]:shadow-[inset_3px_0_var(--accent)] rtl:data-[active=true]:shadow-[inset_-3px_0_var(--accent)]",
+      link: "hover:bg-(--docs-item-hover) data-[active=true]:bg-(--docs-item-active) data-[active=true]:font-semibold",
     },
   },
 });

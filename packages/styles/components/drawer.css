@@ -358,3 +358,41 @@
 .drawer__handle + .drawer__body {
   @apply mt-0;
 }
+
+[data-design-theme="tunepane"] .drawer__dialog {
+  @apply p-5;
+
+  &[data-placement="bottom"] {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 24%, var(--overlay));
+    border-start-start-radius: 0.375rem;
+    border-start-end-radius: 0.375rem;
+  }
+
+  &[data-placement="top"] {
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 24%, var(--overlay));
+    border-end-start-radius: 0.375rem;
+    border-end-end-radius: 0.375rem;
+  }
+
+  &[data-placement="left"] {
+    border-right: 1px solid color-mix(in oklab, var(--foreground) 24%, var(--overlay));
+  }
+
+  &[data-placement="right"] {
+    border-left: 1px solid color-mix(in oklab, var(--foreground) 24%, var(--overlay));
+  }
+}
+
+[data-design-theme="tunepane"] .drawer__heading {
+  @apply font-semibold;
+  color: var(--focus);
+}
+
+[data-design-theme="tunepane"] .drawer__close-trigger {
+  @apply end-3.5 top-3.5;
+}
+
+[data-design-theme="tunepane"] .drawer__footer {
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  padding-top: 0.875rem;
+}

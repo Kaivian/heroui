@@ -1,7 +1,9 @@
 "use client";
 
 import type {ThemeId} from "@/app/[lang]/themes/constants";
+import type {Route} from "next";
 
+import {usePathname, useRouter} from "next/navigation";
 import {useCallback, useEffect, useMemo, useState} from "react";
 
 import {themeValuesById, themes} from "@/app/[lang]/themes/constants";
@@ -9,6 +11,7 @@ import {
   DESIGN_THEME_CHANGE_EVENT,
   VIBRANT_STORAGE_KEY,
   getStoredDesignTheme,
+  getThemeSwitchRedirect,
   isDesignThemeId,
   setStoredDesignTheme,
   setStoredVibrantPalette,
@@ -28,6 +31,8 @@ export const DESIGN_THEMES = themes;
 export function useDesignTheme() {
   const [active, setActive] = useState<ThemeId>("default");
   const [vibrant, setVibrant] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const stored = getStoredDesignTheme();
@@ -46,9 +51,18 @@ export function useDesignTheme() {
     return () => window.removeEventListener(DESIGN_THEME_CHANGE_EVENT, sync);
   }, []);
 
-  const selectTheme = useCallback((id: string) => {
-    if (isDesignThemeId(id)) setStoredDesignTheme(id);
-  }, []);
+  const selectTheme = useCallback(
+    (id: string) => {
+      if (!isDesignThemeId(id)) return;
+      setStoredDesignTheme(id);
+      const redirectPath = getThemeSwitchRedirect(pathname, id);
+
+      if (redirectPath) {
+        router.push(redirectPath as Route);
+      }
+    },
+    [pathname, router],
+  );
 
   const setVibrantPalette = useCallback((enabled: boolean) => {
     setStoredVibrantPalette(enabled);

@@ -1,0 +1,94 @@
+---
+title: Code Block 代码块
+description: 带有语言标签与复制按钮的语法高亮代码块组件。
+links:
+  source: code-block/code-block.tsx
+  styles: code-block.css
+---
+
+## 用法
+
+使用 `CodeBlock` 展示代码块输出、工具片段与示例。
+
+<ComponentPreview name="code-block-default" />
+
+## 组件结构
+
+<Callout type="info">
+  `CodeBlock` 将 `shiki` 作为可选 peer dependency。未使用 `CodeBlock` 的应用无需安装 `shiki`；若运行环境中未安装 `shiki`，`CodeBlock.Code` 会优雅降级为原生 `&lt;pre&gt;&lt;code&gt;` 渲染。
+</Callout>
+
+```tsx
+import {CodeBlock} from "@heroui/react";
+
+<CodeBlock>
+  <CodeBlock.Header> {/* 可选 */}
+    <span>typescript</span>
+    <CodeBlock.CopyButton code={code} /> {/* 可选 */}
+  </CodeBlock.Header>
+  <CodeBlock.Code code={code} language="typescript" />
+</CodeBlock>;
+```
+
+## 示例
+
+### 多语言支持
+
+<ComponentPreview name="code-block-languages" />
+
+### 无头部栏
+
+<ComponentPreview name="code-block-without-header" />
+
+### 自定义主题
+
+<ComponentPreview name="code-block-custom-theme" />
+
+## 样式参考
+
+HeroUI 遵循 [BEM](https://bem.info/en/methodology/) 方法论，确保组件变体与状态可复用且易于自定义。
+
+### CSS 类
+
+Code Block 组件使用以下 CSS 类（[查看源码样式](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/code-block.css)）：
+
+#### 基础类 [!toc]
+
+- `.code-block`：代码块根容器表面
+- `.code-block__header`：头部信息栏
+- `.code-block__code`：代码滚动展示区域
+- `.code-block__copy-button`：复制/已复制图标按钮
+
+## API 参考
+
+### CodeBlock
+
+根容器组件，支持原生 `div` 属性。
+
+### CodeBlock.Header
+
+头部插槽，用于放置语言标签与操作按钮，支持原生 `div` 属性。
+
+### CodeBlock.Code
+
+| 属性       | 类型     | 默认值        | 说明              |
+| ---------- | -------- | ------------- | ----------------- |
+| `code`     | `string` | -             | 要渲染的代码内容  |
+| `language` | `string` | `'plaintext'` | Shiki 语言标识    |
+| `theme`    | `string` | -             | Shiki 主题名称    |
+
+同时支持原生 `div` 属性。
+
+### CodeBlock.CopyButton
+
+| 属性         | 类型     | 默认值        | 说明             |
+| ------------ | -------- | ------------- | ---------------- |
+| `code`       | `string` | -             | 点击复制的代码文本 |
+| `aria-label` | `string` | `'Copy code'` | 无障碍标签       |
+| `className`  | `string` | -             | 附加自定义类名   |
+
+同时支持原生 `button` 属性。
+
+## 相关组件
+
+<RelatedComponents component="code-block" />
