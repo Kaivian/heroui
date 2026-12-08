@@ -3,9 +3,9 @@
 import type {ComponentProps, RefObject} from "react";
 
 import {dropZoneVariants} from "@heroui/styles";
-import {mergeRefs} from "@react-aria/utils";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import React, {createContext, use, useRef} from "react";
+import {mergeRefs} from "react-aria/mergeRefs";
 import {DropZone as AriaDropZone} from "react-aria-components/DropZone";
 import {Text} from "react-aria-components/Text";
 
