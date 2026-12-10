@@ -68,7 +68,9 @@ export default defineConfig({
           // Tailwind compiles `src/styles.css` so suites that assert on the design system's
           // own CSS (stacking, pointer-events) run against the real stylesheet.
           plugins: [react(), tailwindcss()],
+          optimizeDeps: {include: ["input-otp"]},
           resolve: {
+            dedupe: ["react", "react-dom"],
             alias: {
               "@": srcDir,
             },
