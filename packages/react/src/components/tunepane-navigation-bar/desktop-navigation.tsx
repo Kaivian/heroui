@@ -8,9 +8,11 @@ import {motion, useReducedMotion} from "motion/react";
 import {Fragment, useCallback, useLayoutEffect, useRef, useState} from "react";
 import {cn} from "tailwind-variants";
 
+import {Badge} from "../badge";
 import {Button} from "../button";
 import {Dropdown} from "../dropdown";
 import {Label} from "../label";
+import {Link} from "../link";
 import {Popover} from "../popover";
 import {SearchField} from "../search-field";
 import {Separator} from "../separator";
@@ -79,11 +81,13 @@ function renderTextMenuItem(label: string) {
 
 function InboxPopover({
   children,
+  count = 0,
   icon: Icon,
   label,
   onOpen,
   portalContainer,
 }: {
+  count?: number;
   onOpen?: () => void;
   portalContainer?: Element | null;
   children: (close: () => void) => ReactNode;
@@ -101,8 +105,20 @@ function InboxPopover({
         if (open) onOpen?.();
       }}
     >
-      <Button ref={triggerRef} isIconOnly aria-label={label} variant="ghost">
-        <Icon />
+      <Button
+        ref={triggerRef}
+        isIconOnly
+        aria-label={count ? `${label}, ${count} unread` : label}
+        variant="ghost"
+      >
+        <Badge.Anchor>
+          <Icon />
+          {count > 0 && (
+            <Badge color="danger" size="sm">
+              {count > 9 ? "9+" : count}
+            </Badge>
+          )}
+        </Badge.Anchor>
       </Button>
       <Popover.Content
         ref={setPopover}
@@ -132,6 +148,7 @@ export function DesktopNavigation({
   accountItems,
   activeTab,
   classNames,
+  guestUpload,
   logo,
   messages,
   moreGroups,
@@ -141,11 +158,15 @@ export function DesktopNavigation({
   onSearch,
   onSignIn,
   portalContainer,
+  renderInbox,
+  searchField,
   searchPlaceholder = "Search tracks, people, albums, playlist, mixsets",
   selectTab,
   signedIn,
   signingIn,
   tabs,
+  unreadMessages,
+  unreadNotifications,
   user,
   utilsItems,
 }: NavigationViewProps) {
@@ -212,23 +233,38 @@ export function DesktopNavigation({
           </Button>
 
           <div className="tunepane-navigation-bar__sections">
-            <Tabs
-              className="tunepane-navigation-bar__tabs"
-              selectedKey={activeTab}
-              variant="tertiary"
-              onSelectionChange={(key) => selectTab(String(key))}
-            >
-              <Tabs.ListContainer>
-                <Tabs.List aria-label="Main navigation">
-                  {tabs.map(({id, label}) => (
-                    <Tabs.Tab key={id} id={id}>
-                      {label}
-                      <Tabs.Indicator className="tunepane-navigation-bar__indicator" />
-                    </Tabs.Tab>
-                  ))}
-                </Tabs.List>
-              </Tabs.ListContainer>
-            </Tabs>
+            {tabs.every((tab) => tab.href) ? (
+              <nav aria-label="Main navigation" className="tunepane-navigation-bar__routes">
+                {tabs.map((tab) => (
+                  <Link
+                    key={tab.id}
+                    aria-current={activeTab === tab.id ? "page" : undefined}
+                    className="tunepane-navigation-bar__route"
+                    href={tab.href}
+                  >
+                    {tab.label}
+                  </Link>
+                ))}
+              </nav>
+            ) : (
+              <Tabs
+                className="tunepane-navigation-bar__tabs"
+                selectedKey={activeTab}
+                variant="tertiary"
+                onSelectionChange={(key) => selectTab(String(key))}
+              >
+                <Tabs.ListContainer>
+                  <Tabs.List aria-label="Main navigation">
+                    {tabs.map(({id, label}) => (
+                      <Tabs.Tab key={id} id={id}>
+                        {label}
+                        <Tabs.Indicator className="tunepane-navigation-bar__indicator" />
+                      </Tabs.Tab>
+                    ))}
+                  </Tabs.List>
+                </Tabs.ListContainer>
+              </Tabs>
+            )}
 
             <Dropdown>
               <Button ref={utilsTrigger} variant="ghost">
@@ -248,23 +284,32 @@ export function DesktopNavigation({
             </Dropdown>
           </div>
 
-          <SearchField
-            aria-label="Search Tunepane"
-            className="tunepane-navigation-bar__search"
-            variant="secondary"
-            onSubmit={onSearch}
-          >
-            <SearchField.Group className="tunepane-navigation-bar__search-group">
-              <SearchField.SearchIcon />
-              <SearchField.Input
-                className="tunepane-navigation-bar__search-input"
-                placeholder={searchPlaceholder}
-              />
-              <SearchField.ClearButton />
-            </SearchField.Group>
-          </SearchField>
+          {searchField != null ? (
+            <div className="tunepane-navigation-bar__search">{searchField}</div>
+          ) : (
+            <SearchField
+              aria-label="Search Tunepane"
+              className="tunepane-navigation-bar__search"
+              variant="secondary"
+              onSubmit={onSearch}
+            >
+              <SearchField.Group className="tunepane-navigation-bar__search-group">
+                <SearchField.SearchIcon />
+                <SearchField.Input
+                  className="tunepane-navigation-bar__search-input"
+                  placeholder={searchPlaceholder}
+                />
+                <SearchField.ClearButton />
+              </SearchField.Group>
+            </SearchField>
+          )}
 
           <div className="tunepane-navigation-bar__account-actions">
+            {!!guestUpload && !signedIn && (
+              <Button variant="ghost" onPress={() => onAction?.("Upload")}>
+                <Upload /> Upload
+              </Button>
+            )}
             <div
               ref={accountFrame}
               className="tunepane-navigation-bar__account-frame"
@@ -305,20 +350,25 @@ export function DesktopNavigation({
                       variants={actionVariants}
                     >
                       <InboxPopover
+                        count={unreadNotifications}
                         icon={Bell}
                         label="Notifications"
                         portalContainer={portalContainer}
                         onOpen={() => onInboxOpen?.("notifications")}
                       >
-                        {(close) => (
-                          <NavigationInbox
-                            className={classNames?.inbox}
-                            close={close}
-                            kind="notifications"
-                            notifications={notifications}
-                            onAction={onAction}
-                          />
-                        )}
+                        {(close) =>
+                          renderInbox ? (
+                            renderInbox("notifications", close)
+                          ) : (
+                            <NavigationInbox
+                              className={classNames?.inbox}
+                              close={close}
+                              kind="notifications"
+                              notifications={notifications}
+                              onAction={onAction}
+                            />
+                          )
+                        }
                       </InboxPopover>
                     </motion.div>
                     <motion.div
@@ -326,20 +376,25 @@ export function DesktopNavigation({
                       variants={actionVariants}
                     >
                       <InboxPopover
+                        count={unreadMessages}
                         icon={Mail}
                         label="Messages"
                         portalContainer={portalContainer}
                         onOpen={() => onInboxOpen?.("messages")}
                       >
-                        {(close) => (
-                          <NavigationInbox
-                            className={classNames?.inbox}
-                            close={close}
-                            kind="messages"
-                            messages={messages}
-                            onAction={onAction}
-                          />
-                        )}
+                        {(close) =>
+                          renderInbox ? (
+                            renderInbox("messages", close)
+                          ) : (
+                            <NavigationInbox
+                              className={classNames?.inbox}
+                              close={close}
+                              kind="messages"
+                              messages={messages}
+                              onAction={onAction}
+                            />
+                          )
+                        }
                       </InboxPopover>
                     </motion.div>
                     <motion.div

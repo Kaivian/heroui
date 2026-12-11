@@ -4,7 +4,7 @@
 
 /* Base styles */
 .toggle-button {
-  @apply relative isolate inline-flex h-10 w-fit origin-center items-center justify-center gap-2 rounded-3xl px-4 text-sm font-medium whitespace-nowrap outline-none select-none no-highlight md:h-9;
+  @apply relative isolate inline-flex h-10 w-fit origin-center items-center justify-center gap-2 rounded-(--toggle-button-radius) px-4 text-sm font-medium whitespace-nowrap outline-none select-none no-highlight md:h-9;
 
   /**
    * Transitions
@@ -18,6 +18,8 @@
 
   /* Cursor */
   cursor: var(--cursor-interactive);
+
+  --toggle-button-radius: var(--radius-3xl);
 
   /* Default tokens (unselected state) */
   --toggle-button-bg: var(--default);
@@ -151,4 +153,21 @@
 /* Full width modifier */
 .toggle-button--full-width {
   @apply w-full;
+}
+
+:where([data-design-theme="tunepane"]) .toggle-button {
+  --toggle-button-radius: 0.2rem;
+  --toggle-button-bg-selected: var(--accent);
+  --toggle-button-fg-selected: var(--accent-foreground);
+  --toggle-button-bg-selected-hover: color-mix(
+    in oklab,
+    var(--accent) 90%,
+    var(--accent-foreground)
+  );
+  --toggle-button-bg-selected-pressed: color-mix(
+    in oklab,
+    var(--accent) 80%,
+    var(--accent-foreground)
+  );
+  font-weight: 600;
 }

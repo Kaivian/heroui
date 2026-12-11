@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   Description,
+  FieldError,
   Form,
   Input,
   InputGroup,
@@ -16,44 +17,21 @@ import {
   LoadingButton,
   Separator,
   TextField,
+  TunepaneLogo,
 } from "@heroui/react";
 import {motion, useReducedMotion} from "motion/react";
 import {useEffect, useId, useRef, useState} from "react";
 
 import {GoogleIcon} from "@/icons/google";
 
+const continueColors = "bg-foreground text-background hover:bg-foreground/90";
 const tunePaneUrl = "https://tunepane.com";
 const helpUrl = `${tunePaneUrl}/legal?document=imprint`;
-const continueClassName =
-  "rounded-lg [--button-bg:var(--accent)] [--button-bg-hover:color-mix(in_oklab,var(--accent)_88%,var(--accent-foreground))] [--button-fg:var(--accent-foreground)]";
 
 type AccountMode = "sign-in" | "create-account";
 type CredentialsStep = {identifier: string; mode: AccountMode};
 type AuthMethod = "google" | AccountMode;
 type Attempt = "idle" | "loading" | "success" | "success-settled" | "failure" | "failure-settled";
-
-function SignInError({children, id}: {children: string; id?: string}) {
-  const reducedMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      animate={{height: "auto", opacity: 1}}
-      className="overflow-hidden"
-      initial={reducedMotion ? false : {height: 0, opacity: 0}}
-      transition={{duration: reducedMotion ? 0 : 0.18, ease: "easeOut"}}
-    >
-      <Alert
-        className="items-center gap-2 rounded-lg bg-danger-soft px-3 py-2 shadow-none"
-        id={id}
-        role="alert"
-        status="danger"
-      >
-        <Alert.Indicator aria-hidden="true" />
-        <Alert.Title>{children}</Alert.Title>
-      </Alert>
-    </motion.div>
-  );
-}
 
 export interface TunePaneSignInFormProps {
   initialIdentifier?: string;
@@ -83,8 +61,6 @@ export function TunePaneSignInForm({
   submitCredentials,
 }: TunePaneSignInFormProps) {
   const headingId = useId();
-  const identifierLabelId = useId();
-  const passwordLabelId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const focusHeading = useRef(false);
   const reducedMotion = useReducedMotion();
@@ -94,7 +70,7 @@ export function TunePaneSignInForm({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [lookupPending, setLookupPending] = useState(false);
-  const [lookupError, setLookupError] = useState("");
+  const [lookupError, setLookupError] = useState<"identifier" | "connection">();
   const [attempt, setAttempt] = useState<Attempt>("idle");
   const notified = useRef(false);
   const showAuthError = attempt === "failure-settled";
@@ -141,12 +117,12 @@ export function TunePaneSignInForm({
     const value = identifier.trim();
 
     if (!isIdentifier(value)) {
-      setLookupError("Enter an email or profile URL.");
+      setLookupError("identifier");
 
       return;
     }
 
-    setLookupError("");
+    setLookupError(undefined);
     setLookupPending(true);
     try {
       const mode = await lookupAccount(value);
@@ -156,7 +132,7 @@ export function TunePaneSignInForm({
       focusHeading.current = true;
       setStep({identifier: value, mode});
     } catch {
-      setLookupError("Check your connection.");
+      setLookupError("connection");
     } finally {
       setLookupPending(false);
     }
@@ -193,51 +169,55 @@ export function TunePaneSignInForm({
   }
 
   return (
-    <div className="w-full max-w-[30rem] font-sans" data-design-theme="tunepane">
-      <Card className="rounded-xl border border-border p-5" variant="secondary">
-        <motion.div
-          key={step ? "credentials" : "identifier"}
-          animate={{opacity: 1, x: 0}}
-          className="space-y-4"
-          initial={animateStep && !reducedMotion ? {opacity: 0, x: step ? 16 : -16} : false}
-          transition={{duration: 0.24, ease: "easeOut"}}
-        >
-          <Card.Title
-            ref={heading}
-            className="text-xl font-semibold tracking-tight sm:text-2xl"
-            id={headingId}
-            tabIndex={-1}
-          >
+    <motion.div
+      key={step ? "credentials" : "identifier"}
+      animate={{opacity: 1, x: 0}}
+      className="w-full max-w-md"
+      data-design-theme="tunepane"
+      initial={animateStep && !reducedMotion ? {opacity: 0, x: step ? 16 : -16} : false}
+      transition={{duration: 0.24, ease: "easeOut"}}
+    >
+      <Card className="gap-5">
+        <Card.Header className="flex-row items-center gap-2.5">
+          <TunepaneLogo aria-label="Tunepane" size="sm" />
+          <Card.Title ref={heading} className="text-2xl leading-tight" id={headingId} tabIndex={-1}>
             {step
               ? step.mode === "sign-in"
-                ? "Welcome back!"
+                ? "Welcome back"
                 : "Create an account"
-              : "Create an account or sign in"}
+              : "Continue to Tunepane"}
           </Card.Title>
+        </Card.Header>
 
+        <Form aria-labelledby={headingId} onSubmit={step ? submit : next}>
           {step ? (
-            <Form aria-labelledby={headingId} className="flex flex-col gap-4" onSubmit={submit}>
-              <div className="flex items-center gap-3 rounded-lg bg-field px-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <Card.Description>Email or profile</Card.Description>
-                  <p className="text-sm font-medium wrap-anywhere">{step.identifier}</p>
-                </div>
-                <Button isDisabled={pending} size="sm" type="button" variant="ghost" onPress={back}>
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <Card.Description className="min-w-0 wrap-anywhere">
+                  {step.identifier}
+                </Card.Description>
+                <Button
+                  className="shrink-0"
+                  isDisabled={pending}
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                  onPress={back}
+                >
                   Change
                 </Button>
               </div>
               <TextField
                 fullWidth
                 isRequired
-                aria-labelledby={passwordLabelId}
                 isReadOnly={pending}
                 minLength={6}
                 name="password"
                 value={password}
                 onChange={setPassword}
               >
-                <Label id={passwordLabelId}>Password</Label>
-                <InputGroup fullWidth className="rounded-lg">
+                <Label>Password</Label>
+                <InputGroup fullWidth className="h-11 md:h-10">
                   <InputGroup.Input
                     autoComplete={step.mode === "sign-in" ? "current-password" : "new-password"}
                     type={showPassword ? "text" : "password"}
@@ -259,7 +239,7 @@ export function TunePaneSignInForm({
               </TextField>
               <LoadingButton
                 fullWidth
-                className={continueClassName}
+                className={continueColors}
                 icon={<ArrowRight aria-hidden="true" />}
                 isDisabled={attempt === "idle" && password.length < 6}
                 labels={{done: result === "failure" ? "Try again" : "Done", idle: "Continue"}}
@@ -269,24 +249,15 @@ export function TunePaneSignInForm({
                 type="submit"
                 onDoneAnimationComplete={finishAuthentication}
               />
-              {!!showAuthError && (
-                <SignInError>
-                  {step.mode === "sign-in"
-                    ? "Recheck your password."
-                    : "Check your account details."}
-                </SignInError>
-              )}
               {step.mode === "sign-in" && (
-                <Link className="text-sm dark:text-accent" href={forgotPasswordHref}>
-                  Forgot your password?
-                </Link>
+                <Link href={forgotPasswordHref}>Forgot your password?</Link>
               )}
-            </Form>
+            </>
           ) : (
             <>
               <LoadingButton
                 fullWidth
-                className="rounded-lg border-muted/25"
+                className="border-(--tunepane-field-border) shadow-field"
                 icon={<GoogleIcon aria-hidden="true" />}
                 isDisabled={lookupPending}
                 result={result}
@@ -301,73 +272,73 @@ export function TunePaneSignInForm({
                 onDoneAnimationComplete={finishAuthentication}
                 onPress={() => void authenticate(signInWithGoogle)}
               />
-              {!!showAuthError && <SignInError>Retry Google or use email.</SignInError>}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                 <Separator isDecorative />
                 <Card.Description>or</Card.Description>
                 <Separator isDecorative />
               </div>
-              <Form aria-labelledby={headingId} className="flex flex-col gap-4" onSubmit={next}>
-                <TextField
-                  fullWidth
-                  aria-labelledby={identifierLabelId}
-                  isReadOnly={pending || lookupPending}
-                  name="identifier"
-                  value={identifier}
-                  onChange={(value) => {
-                    setIdentifier(value);
-                    setLookupError("");
-                  }}
-                >
-                  <Label id={identifierLabelId}>Your email address or profile URL</Label>
-                  <Input
-                    aria-describedby={lookupError ? `${headingId}-error` : undefined}
-                    aria-invalid={!!lookupError || undefined}
-                    autoCapitalize="none"
-                    autoComplete="username"
-                    className="rounded-lg"
-                    placeholder="you@example.com or your-slug"
-                    spellCheck={false}
-                  />
-                </TextField>
-                {!!lookupError && (
-                  <SignInError id={`${headingId}-error`}>{lookupError}</SignInError>
-                )}
-                <Button
-                  fullWidth
-                  className={continueClassName}
-                  isDisabled={!identifier.trim() || pending}
-                  isPending={lookupPending}
-                  size="lg"
-                  type="submit"
-                >
-                  Continue
-                </Button>
-              </Form>
-              <Card.Description className="text-sm text-foreground/75">
-                By clicking on any of the “Continue” buttons above, you agree to TunePane’s{" "}
-                <Link
-                  className="font-semibold dark:text-accent"
-                  href={`${tunePaneUrl}/legal?document=terms`}
-                >
-                  Terms of Use
-                </Link>{" "}
-                and acknowledge our{" "}
-                <Link
-                  className="font-semibold dark:text-accent"
-                  href={`${tunePaneUrl}/legal?document=privacy`}
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </Card.Description>
-              <Link className="text-sm dark:text-accent" href={helpUrl}>
-                Need help?
-              </Link>
+              <TextField
+                fullWidth
+                isInvalid={lookupError === "identifier"}
+                isReadOnly={pending || lookupPending}
+                name="identifier"
+                validationBehavior="aria"
+                value={identifier}
+                onChange={(value) => {
+                  setIdentifier(value);
+                  setLookupError(undefined);
+                }}
+              >
+                <Label>Email or profile URL</Label>
+                <Input
+                  autoCapitalize="none"
+                  autoComplete="username"
+                  className="h-11 md:h-10"
+                  placeholder="you@example.com or your-slug"
+                  spellCheck={false}
+                />
+                <FieldError>Enter an email or profile URL.</FieldError>
+              </TextField>
+              <Button
+                fullWidth
+                className={continueColors}
+                isDisabled={!identifier.trim() || pending}
+                isPending={lookupPending}
+                size="lg"
+                type="submit"
+              >
+                Continue
+              </Button>
             </>
           )}
-        </motion.div>
+          {!!(showAuthError || lookupError === "connection") && (
+            <Alert role="alert" status="danger">
+              <Alert.Indicator />
+              <Alert.Title>
+                {lookupError === "connection"
+                  ? "Check your connection."
+                  : !step
+                    ? "Retry Google or use email."
+                    : step.mode === "sign-in"
+                      ? "Recheck your password."
+                      : "Check your account details."}
+              </Alert.Title>
+            </Alert>
+          )}
+        </Form>
+        {!step && (
+          <Card.Footer className="flex-col items-start gap-2">
+            <Card.Description>
+              By continuing, you agree to Tunepane’s{" "}
+              <Link href={`${tunePaneUrl}/legal?document=terms`}>Terms of Use</Link> and acknowledge
+              our <Link href={`${tunePaneUrl}/legal?document=privacy`}>Privacy Policy</Link>.
+            </Card.Description>
+            <Link className="text-sm" href={helpUrl}>
+              Need help?
+            </Link>
+          </Card.Footer>
+        )}
       </Card>
-    </div>
+    </motion.div>
   );
 }

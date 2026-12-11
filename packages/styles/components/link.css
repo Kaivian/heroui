@@ -77,3 +77,13 @@
     @apply gap-0 no-underline;
   }
 }
+
+:where([data-design-theme="tunepane"]) .link:where(:not(.button)) {
+  @apply font-semibold;
+  color: var(--focus);
+  border-radius: 0.2rem;
+
+  &:is(:hover, :active, [data-hovered="true"], [data-pressed="true"]) {
+    text-decoration-color: currentColor;
+  }
+}

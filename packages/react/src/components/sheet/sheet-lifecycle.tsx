@@ -14,7 +14,7 @@ export function SheetLifecycle({
   overlayRef,
   swipeDirection,
 }: SheetRenderProps & {overlayRef: RefObject<HTMLDivElement | null>; onExitComplete: () => void}) {
-  const {isOpen, onAnimationEnd} = useSheetContext();
+  const {closeSheet, isDismissable, isOpen, onAnimationEnd, snapPoints} = useSheetContext();
   const bidirectional = swipeDirection === "horizontal" || swipeDirection === "vertical";
   const axis =
     swipeDirection === "left" || swipeDirection === "right" || swipeDirection === "horizontal"
@@ -113,6 +113,45 @@ export function SheetLifecycle({
     }
     if (restoring.current) finishScroll();
   }, [isOpen, overlayRef, finishScroll, axis, after, bidirectional]);
+
+  useEffect(() => {
+    if (!isOpen || !isDismissable || snapPoints?.length) return;
+
+    const scroller = overlayRef.current?.querySelector<HTMLElement>("[data-sheet-scroll]");
+    const dialog = scroller?.querySelector<HTMLElement>('[data-slot="sheet-dialog"]');
+
+    if (!scroller || !dialog) return;
+
+    // Chromium can finish a native swipe with a short sheet still partially visible.
+    // Measure the panel itself so scrolling its body never counts toward dismissal.
+    const position = () => dialog.getBoundingClientRect()[axis === "y" ? "top" : "left"];
+    let start: number | undefined;
+    const begin = (event: TouchEvent) => {
+      start =
+        event.touches.length === 1 &&
+        event.target instanceof Element &&
+        !event.target.closest('[data-slot="sheet-handle"]')
+          ? position()
+          : undefined;
+    };
+    const finish = () => {
+      if (start === undefined) return;
+      const delta = position() - start;
+      const travel = bidirectional ? Math.abs(delta) : after ? delta : -delta;
+      const size = axis === "y" ? dialog.offsetHeight : dialog.offsetWidth;
+
+      start = undefined;
+      if (size > 0 && travel > size / 2) closeSheet();
+    };
+
+    scroller.addEventListener("touchstart", begin, {passive: true});
+    scroller.addEventListener("touchend", finish);
+
+    return () => {
+      scroller.removeEventListener("touchstart", begin);
+      scroller.removeEventListener("touchend", finish);
+    };
+  }, [after, axis, bidirectional, closeSheet, isDismissable, isOpen, overlayRef, snapPoints]);
 
   useEffect(() => {
     if (isOpen) return;

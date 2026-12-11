@@ -96,6 +96,7 @@
  * ------------------------------------------------------------------------------------------------ */
 @import "./checkbox-group.css";
 @import "./checkbox.css";
+@import "./form.css";
 @import "./fieldset.css";
 @import "./input-otp.css";
 @import "./input.css";
@@ -124,6 +125,7 @@
  * Layout
  * ------------------------------------------------------------------------------------------------ */
 @import "./card.css";
+@import "./pricing-card.css";
 @import "./header.css";
 @import "./separator.css";
 @import "./surface.css";

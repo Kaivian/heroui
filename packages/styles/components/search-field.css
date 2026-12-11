@@ -195,7 +195,7 @@
 [data-design-theme="tunepane"] .search-field {
   .search-field__group {
     --color-field-border-invalid: var(--danger);
-    --field-border: color-mix(in oklab, var(--field-foreground) 10%, transparent);
+    --field-border: var(--tunepane-field-border);
     --field-border-hover: color-mix(in oklab, var(--field-foreground) 16%, transparent);
     border-width: 1px;
     border-radius: 0.2rem;

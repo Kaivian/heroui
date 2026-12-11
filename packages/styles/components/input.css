@@ -132,3 +132,18 @@
 .input--full-width {
   @apply w-full;
 }
+
+:where([data-design-theme="tunepane"]) .input {
+  --field-border: var(--tunepane-field-border);
+  --field-border-hover: color-mix(in oklab, var(--field-foreground) 16%, transparent);
+  --field-border-focus: var(--focus);
+  border-width: 1px;
+  border-radius: 0.2rem;
+  caret-color: var(--focus);
+
+  &:is([data-invalid="true"], [aria-invalid="true"]) {
+    --field-border: var(--danger);
+    --field-border-hover: var(--danger);
+    --field-border-focus: var(--danger);
+  }
+}

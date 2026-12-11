@@ -3,7 +3,7 @@
 import type {TunePanePlan, TunePaneProfileUser} from "./shared/profile-data";
 import type {KeyboardEvent} from "react";
 
-import {Avatar, Banner, Button, ImageCrop, Modal, Tooltip} from "@heroui/react";
+import {Avatar, Banner, Button, ImageCrop, Input, Modal, Tooltip} from "@heroui/react";
 import {Camera, ImagePlus, Pencil} from "lucide-react";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {cn} from "tailwind-variants";
@@ -80,14 +80,15 @@ function ProfileAvatar({
   return (
     <div className="group/avatar relative shrink-0">
       {avatarUrl ? (
-        <button
+        <Button
           aria-label={`Preview ${displayName} avatar`}
-          className="block cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-focus"
+          className="h-auto rounded-full p-0 md:h-auto"
           type="button"
-          onClick={onPreview}
+          variant="ghost"
+          onPress={onPreview}
         >
           {avatarNode}
-        </button>
+        </Button>
       ) : (
         <div className="rounded-full">{avatarNode}</div>
       )}
@@ -182,10 +183,10 @@ function EditablePlanBadge({
       <PlanIcon aria-hidden="true" className="size-3 shrink-0" />
       {isEditing ? (
         <div className="flex items-center gap-1">
-          <input
+          <Input
             ref={inputRef}
             aria-label="Custom badge text"
-            className="w-28 rounded-xs border border-white/40 bg-black/70 px-1 text-[10px] leading-4 font-bold text-white uppercase outline-none focus:border-white"
+            className="w-28 px-1 py-0 text-xs uppercase sm:text-xs"
             maxLength={maxBadgeLength}
             type="text"
             value={draft}

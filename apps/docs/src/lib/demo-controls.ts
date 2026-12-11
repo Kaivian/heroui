@@ -166,7 +166,7 @@ export function renderDemoSource(
   controls: DemoControls,
   values: DemoControlValues,
 ): string {
-  let code = source.trim();
+  let code = source.replace(/\r\n/g, "\n").trim();
 
   // `export function Basic(props: ButtonProps)` → `export function Basic()`
   let propsType: string | undefined;

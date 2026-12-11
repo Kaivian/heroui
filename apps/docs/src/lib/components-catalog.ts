@@ -107,7 +107,7 @@ const FREE_COMPONENTS: Record<ComponentsPlatform, Record<string, string[]>> = {
       "text-field",
       "text-area",
     ],
-    layout: ["card", "separator", "surface", "toolbar"],
+    layout: ["card", "pricing-card", "separator", "surface", "toolbar"],
     media: ["avatar", "avatar-group", "banner", "image-crop"],
     navigation: [
       "accordion",

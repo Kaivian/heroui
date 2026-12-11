@@ -232,7 +232,49 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/components/close-button`,
           }}
         />
+        <TreeNode
+          node={{
+            name: "ToggleButton",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/toggle-button`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "ToggleButtonGroup",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/toggle-button-group`,
+          }}
+        />
         <SidebarSeparator>Forms</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Form",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/form`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Input",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/input`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Label",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/label`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "TextField",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/text-field`,
+          }}
+        />
         <TreeNode
           node={{
             name: "SearchField",
@@ -256,6 +298,13 @@ export function SidebarNav() {
           }}
         />
         <SidebarSeparator>Navigation</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Link",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/link`,
+          }}
+        />
         <TreeNode
           node={{
             name: "Tabs",
@@ -346,6 +395,20 @@ export function SidebarNav() {
           }}
         />
         <SidebarSeparator>Layout</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Card",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/card`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Pricing Card",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/pricing-card`,
+          }}
+        />
         <TreeNode
           node={{
             name: "Separator",

@@ -1,0 +1,49 @@
+.pricing-card {
+  @apply relative flex min-w-0 flex-col gap-5 rounded-3xl border border-border bg-surface p-6 text-foreground;
+}
+
+.pricing-card--featured {
+  @apply border-accent;
+  background-image: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--accent) 9%, transparent),
+    transparent 55%
+  );
+}
+
+.pricing-card__header {
+  @apply flex flex-col gap-1;
+}
+
+.pricing-card__title {
+  @apply text-xl leading-tight font-semibold tracking-tight;
+}
+
+.pricing-card__price {
+  @apply flex flex-wrap items-baseline gap-x-1.5 text-4xl leading-tight font-semibold tracking-tight tabular-nums;
+}
+
+.pricing-card__billing {
+  @apply text-sm leading-5 text-muted;
+}
+
+.pricing-card__features {
+  @apply grid list-disc gap-2 border-t border-separator ps-4 pt-4 text-sm leading-5;
+}
+
+.pricing-card__feature {
+  @apply ps-1 marker:text-muted;
+}
+
+:where([data-design-theme="tunepane"]) .pricing-card {
+  @apply gap-4 rounded-xl bg-surface p-5 shadow-none;
+}
+
+:where([data-design-theme="tunepane"]) .pricing-card--featured {
+  @apply border-accent bg-surface;
+  background-image: none;
+}
+
+:where([data-design-theme="tunepane"]) .pricing-card__feature {
+  @apply marker:text-accent;
+}

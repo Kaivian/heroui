@@ -37,6 +37,9 @@ export function TunepaneNavigationBarRoot({
   onTabChange,
   portalContainer,
   ref,
+  guestUpload,
+  renderInbox,
+  searchField,
   searchPlaceholder,
   user,
   signedIn = !!user,
@@ -52,7 +55,10 @@ export function TunepaneNavigationBarRoot({
   const [selection, setSelection] = useState(defaultActiveTab);
   const visibleTabs = mobile ? tabs : tabs.filter((tab) => !tab.mobileOnly);
   const requested = activeTab ?? selection;
-  const selected = visibleTabs.find((tab) => tab.id === requested)?.id ?? visibleTabs[0]?.id ?? "";
+  const selected =
+    visibleTabs.every((tab) => tab.href) && activeTab !== undefined
+      ? activeTab
+      : (visibleTabs.find((tab) => tab.id === requested)?.id ?? visibleTabs[0]?.id ?? "");
   const selectTab = (id: string) => {
     if (activeTab === undefined) setSelection(id);
     onTabChange?.(id);
@@ -82,7 +88,12 @@ export function TunepaneNavigationBarRoot({
     onSearch: handleSearch,
     onSignIn,
     portalContainer,
+    guestUpload,
+    renderInbox,
+    searchField,
     searchPlaceholder,
+    unreadMessages,
+    unreadNotifications,
     selectTab,
     signedIn,
     signingIn,

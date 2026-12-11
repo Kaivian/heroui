@@ -182,14 +182,15 @@ export function TunePaneIcons() {
 
                 return (
                   <div key={id} className="flex flex-col items-center gap-2">
-                    <button
+                    <Button
                       aria-label={`Inspect ${name} icon`}
-                      className="group flex aspect-square w-full cursor-pointer items-center justify-center rounded-2xl border border-border/60 bg-surface text-foreground transition-colors hover:border-border hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="group aspect-square h-auto w-full p-0 md:h-auto"
                       type="button"
-                      onClick={() => setSelected(item)}
+                      variant="outline"
+                      onPress={() => setSelected(item)}
                     >
                       <Icon className="size-10 transition-transform duration-150 group-hover:scale-105" />
-                    </button>
+                    </Button>
                     <span className="w-full truncate text-center text-sm font-medium text-foreground">
                       {name}
                     </span>

@@ -1,0 +1,75 @@
+---
+title: Pricing Card
+description: Compose plan terms, payment periods, features, and actions.
+links:
+  source: pricing-card/pricing-card.tsx
+  styles: pricing-card.css
+  storybook: Components/Layout/PricingCard
+---
+
+## Usage
+
+<ComponentPreview name="pricing-card-basic" />
+
+## Examples
+
+### Plan comparison
+
+Place two plans side by side, emphasize one with `variant="featured"`, and use a Modal to review the selected plan.
+
+<ComponentPreview name="pricing-card-compare-plans" />
+
+### Monthly and annual billing
+
+Keep the billing period in the caller. Changing it updates the monthly equivalent, the amount charged, and the annual savings together.
+
+<ComponentPreview name="pricing-card-billing-period" />
+
+### Per-seat pricing
+
+Compose a NumberField with the price slot to calculate a monthly total as the team size changes.
+
+<ComponentPreview name="pricing-card-per-seat" />
+
+### Horizontal layout
+
+Separate the plan details from a one-time price. A container query stacks the price below the details when the card has less room.
+
+<ComponentPreview name="pricing-card-horizontal" />
+
+## Customization
+
+### Custom styles
+
+Turn the same parts into an admission ticket with a serif title, a dashed divider, and a monospace price.
+
+<ComponentPreview name="pricing-card-custom-styles" />
+
+### Scoped CSS
+
+To reuse a style across instances, put `className="compact-plan"` on the root and target the documented slots in your stylesheet.
+
+```css
+.compact-plan {
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.compact-plan [data-slot="pricing-card-price"] {
+  font-size: 1.75rem;
+}
+```
+
+## Parts and slots
+
+Use `variant="featured"` to emphasize a plan. Each part accepts `className`, refs, DOM attributes, and custom children. Add a Button or Link wherever the action belongs. The caller supplies prices, currency, billing state, and checkout behavior.
+
+| Part | Default element | `data-slot` |
+| --- | --- | --- |
+| `PricingCard` / `PricingCard.Root` | `article` | `pricing-card` |
+| `Header` | `header` | `pricing-card-header` |
+| `Title` | `h3` (configurable with `level`) | `pricing-card-title` |
+| `Price` | `p` | `pricing-card-price` |
+| `Billing` | `p` | `pricing-card-billing` |
+| `Features` | `ul` | `pricing-card-features` |
+| `Feature` | `li` | `pricing-card-feature` |

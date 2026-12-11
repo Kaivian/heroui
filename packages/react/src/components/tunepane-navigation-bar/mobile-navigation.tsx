@@ -13,6 +13,7 @@ import {Badge} from "../badge";
 import {Button} from "../button";
 import {Drawer} from "../drawer";
 import {Label} from "../label";
+import {Link} from "../link";
 import {ListBox} from "../list-box";
 import {ProgressBar} from "../progress-bar";
 import {SearchField} from "../search-field";
@@ -62,7 +63,12 @@ function BadgedIconButton({
 }) {
   return (
     <Badge.Anchor>
-      <Button isIconOnly aria-label={label} variant="ghost" onPress={onPress}>
+      <Button
+        isIconOnly
+        aria-label={count ? `${label}, ${count} unread` : label}
+        variant="ghost"
+        onPress={onPress}
+      >
         {icon}
       </Button>
       {count > 0 ? (
@@ -161,6 +167,7 @@ export function MobileNavigation({
   activeTab: active,
   children,
   classNames,
+  guestUpload,
   logo,
   messages,
   moreGroups,
@@ -171,6 +178,8 @@ export function MobileNavigation({
   onSearch,
   onSignIn,
   portalContainer,
+  renderInbox,
+  searchField,
   searchPlaceholder = "Search tracks, people, playlists",
   selectTab,
   signedIn,
@@ -224,6 +233,8 @@ export function MobileNavigation({
     switch (activeSheet) {
       case "notifications":
       case "messages":
+        if (renderInbox) return renderInbox(activeSheet, closeSheet);
+
         return (
           <NavigationInbox
             embedded
@@ -296,7 +307,7 @@ export function MobileNavigation({
   };
 
   const sheetHeaderAction =
-    signedIn && activeSheet === "notifications" ? (
+    !renderInbox && signedIn && activeSheet === "notifications" ? (
       <Button
         size="sm"
         variant="ghost"
@@ -344,6 +355,16 @@ export function MobileNavigation({
             </Button>
           )}
           <div className="tunepane-navigation-bar__header-actions">
+            {!!guestUpload && !signedIn && (
+              <Button
+                isIconOnly
+                aria-label="Upload"
+                variant="ghost"
+                onPress={() => onAction?.("Upload")}
+              >
+                <Upload />
+              </Button>
+            )}
             {showAccount ? (
               <>
                 <Button
@@ -393,22 +414,24 @@ export function MobileNavigation({
       >
         {tabs.some((tab) => tab.id === active && tab.isSearch) ? (
           <div className="tunepane-navigation-bar__mobile-search">
-            <SearchField
-              autoFocus
-              aria-label="Search Tunepane"
-              className="tunepane-navigation-bar__search-group"
-              variant="secondary"
-              onSubmit={onSearch}
-            >
-              <SearchField.Group className="tunepane-navigation-bar__search-group">
-                <SearchField.SearchIcon />
-                <SearchField.Input
-                  className="tunepane-navigation-bar__search-input"
-                  placeholder={searchPlaceholder}
-                />
-                <SearchField.ClearButton />
-              </SearchField.Group>
-            </SearchField>
+            {searchField ?? (
+              <SearchField
+                autoFocus
+                aria-label="Search Tunepane"
+                className="tunepane-navigation-bar__search-group"
+                variant="secondary"
+                onSubmit={onSearch}
+              >
+                <SearchField.Group className="tunepane-navigation-bar__search-group">
+                  <SearchField.SearchIcon />
+                  <SearchField.Input
+                    className="tunepane-navigation-bar__search-input"
+                    placeholder={searchPlaceholder}
+                  />
+                  <SearchField.ClearButton />
+                </SearchField.Group>
+              </SearchField>
+            )}
           </div>
         ) : null}
         {children}
@@ -428,8 +451,29 @@ export function MobileNavigation({
           className={cn("tunepane-navigation-bar__bottom-bar", classNames?.bottomBar)}
           data-slot="tunepane-navigation-bottom-bar"
         >
-          {tabs.map(({icon: Icon, id, label, mobileLabel}) => {
+          {tabs.map(({href, icon: Icon, id, label, mobileLabel}) => {
             const isActive = active === id;
+
+            const content = (
+              <>
+                {Icon ? (
+                  <Icon aria-hidden="true" className="tunepane-navigation-bar__tab-icon" />
+                ) : null}
+                <span className="tunepane-navigation-bar__tab-label">{mobileLabel ?? label}</span>
+              </>
+            );
+
+            if (href)
+              return (
+                <Link
+                  key={id}
+                  aria-current={isActive ? "page" : undefined}
+                  className="button tunepane-navigation-bar__tab"
+                  href={href}
+                >
+                  {content}
+                </Link>
+              );
 
             return (
               <Button
@@ -439,10 +483,7 @@ export function MobileNavigation({
                 variant="ghost"
                 onPress={() => selectTab(id)}
               >
-                {Icon ? (
-                  <Icon aria-hidden="true" className="tunepane-navigation-bar__tab-icon" />
-                ) : null}
-                <span className="tunepane-navigation-bar__tab-label">{mobileLabel ?? label}</span>
+                {content}
               </Button>
             );
           })}

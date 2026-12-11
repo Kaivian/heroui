@@ -42,6 +42,24 @@
   @apply w-auto min-w-0;
 }
 
+.tunepane-navigation-bar__routes {
+  @apply flex items-center;
+}
+
+.tunepane-navigation-bar__route {
+  @apply border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted no-underline;
+}
+
+.tunepane-navigation-bar__route[aria-current="page"],
+.tunepane-navigation-bar__tab[aria-current="page"] {
+  @apply border-accent text-accent;
+}
+
+.tunepane-navigation-bar[data-standalone] .tunepane-navigation-bar__content {
+  contain: none;
+  overflow: visible;
+}
+
 .tunepane-navigation-bar__indicator {
   @apply motion-safe:duration-180;
 }
@@ -316,7 +334,7 @@
 
 .button.tunepane-navigation-bar__notification-row svg.tunepane-navigation-bar__user-glyph,
 .button.tunepane-navigation-bar__follow-trigger svg.tunepane-navigation-bar__user-glyph {
-  @apply size-3;
+  @apply m-0 block size-3;
 }
 
 .tunepane-navigation-bar__follow-row {
@@ -384,7 +402,7 @@
 }
 
 .button.tunepane-navigation-bar__message-row svg.tunepane-navigation-bar__verified-icon {
-  @apply size-3.5 text-(--focus);
+  @apply m-0 block size-3.5 text-(--focus);
 }
 
 .tunepane-navigation-bar__message-date {

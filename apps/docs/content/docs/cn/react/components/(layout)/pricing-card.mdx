@@ -1,0 +1,75 @@
+---
+title: Pricing Card
+description: 组合套餐价格、付款周期、功能和操作。
+links:
+  source: pricing-card/pricing-card.tsx
+  styles: pricing-card.css
+  storybook: Components/Layout/PricingCard
+---
+
+## 用法
+
+<ComponentPreview name="pricing-card-basic" />
+
+## 示例
+
+### 套餐对比
+
+并排展示两个套餐，通过 `variant="featured"` 突出其中一个，并使用 Modal 查看所选套餐的详情。
+
+<ComponentPreview name="pricing-card-compare-plans" />
+
+### 按月或按年付款
+
+在调用方管理付款周期。切换后，同步更新折算月价、实际付款金额和全年可节省的费用。
+
+<ComponentPreview name="pricing-card-billing-period" />
+
+### 按席位计价
+
+组合 NumberField 和价格插槽，根据团队人数实时计算月度总额。
+
+<ComponentPreview name="pricing-card-per-seat" />
+
+### 横向布局
+
+将套餐详情与一次性价格分开展示。容器较窄时，价格自动移到详情下方。
+
+<ComponentPreview name="pricing-card-horizontal" />
+
+## 自定义
+
+### 自定义样式
+
+使用衬线标题、虚线分隔和等宽数字，将相同部件组合成入场券。
+
+<ComponentPreview name="pricing-card-custom-styles" />
+
+### 局部 CSS
+
+若要在多个实例中复用样式，可在根元素上设置 `className="compact-plan"`，再通过样式表选取对应插槽。
+
+```css
+.compact-plan {
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.compact-plan [data-slot="pricing-card-price"] {
+  font-size: 1.75rem;
+}
+```
+
+## 部件与插槽
+
+使用 `variant="featured"` 突出显示套餐。所有部件均支持 `className`、ref、DOM 属性和自定义子元素。可自由插入 Button 或 Link，并自行管理价格、货币、付款周期和结账操作。
+
+| 部件 | 默认元素 | `data-slot` |
+| --- | --- | --- |
+| `PricingCard` / `PricingCard.Root` | `article` | `pricing-card` |
+| `Header` | `header` | `pricing-card-header` |
+| `Title` | `h3` (可设置 `level`) | `pricing-card-title` |
+| `Price` | `p` | `pricing-card-price` |
+| `Billing` | `p` | `pricing-card-billing` |
+| `Features` | `ul` | `pricing-card-features` |
+| `Feature` | `li` | `pricing-card-feature` |

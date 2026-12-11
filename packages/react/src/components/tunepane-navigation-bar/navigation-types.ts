@@ -26,6 +26,12 @@ interface NavigationOptions {
   onSearch?: (query: string) => void;
   onSignIn?: () => void;
   portalContainer?: Element | null;
+  /** Replaces the search field, including in the mobile Search section. */
+  searchField?: ReactNode;
+  /** Renders application inbox content inside the existing popover or drawer. */
+  renderInbox?: (panel: "messages" | "notifications", close: () => void) => ReactNode;
+  /** Exposes the upload action before sign-in, for apps with a public upload route. */
+  guestUpload?: boolean;
   searchPlaceholder?: string;
   signingIn?: boolean;
   signedIn?: boolean;

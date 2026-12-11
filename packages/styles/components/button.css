@@ -173,6 +173,11 @@
     font-weight: 600;
   }
 
+  /* Reserve the same inline space as the bordered Outline and Danger variants. */
+  & .button:where(:not(.button--outline, .button--danger)) {
+    border-inline: 1px solid transparent;
+  }
+
   & .button--primary {
     --button-bg: white;
     --button-fg: #131415;

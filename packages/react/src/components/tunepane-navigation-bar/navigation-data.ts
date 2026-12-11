@@ -33,6 +33,8 @@ export type TunepaneMenuGroup = readonly string[];
 export interface TunepaneNavigationTab {
   icon?: ComponentType<{className?: string}>;
   id: string;
+  /** Provide hrefs for route navigation and control activeTab from the current URL. */
+  href?: string;
   isSearch?: boolean;
   mobileLabel?: string;
   mobileOnly?: boolean;

@@ -6,6 +6,46 @@ import {TunepaneNavigationBar} from "@/components/tunepane-navigation-bar";
 import "@/styles.css";
 
 describe("TunepaneNavigationBar (browser)", () => {
+  it("aligns notification and message icons with their timestamps", async () => {
+    await render(
+      <TunepaneNavigationBar
+        signedIn
+        layout="desktop"
+        messages={{
+          items: [{date: "Today", id: "1", preview: "Hello", sender: "Kai", verified: true}],
+        }}
+        notifications={{
+          items: [
+            {
+              actor: "Kai",
+              actorAvatarUrl: "",
+              id: "1",
+              initialFollowing: false,
+              time: "Today",
+              type: "follow",
+            },
+          ],
+        }}
+      />,
+    );
+    for (const name of ["Notifications", "Messages"]) {
+      await page.getByRole("button", {name, exact: true}).click();
+      const dialog = page.getByRole("dialog", {name});
+
+      await expect.element(dialog.getByText("Today")).toBeVisible();
+      const icon = dialog.element().querySelector('[data-inbox-part="icon"] svg')!;
+      const time = dialog.element().querySelector('[data-inbox-part="time"]')!;
+      const center = (element: Element) => {
+        const {bottom, top} = element.getBoundingClientRect();
+
+        return (top + bottom) / 2;
+      };
+
+      expect(Math.abs(center(icon) - center(time))).toBeLessThanOrEqual(1);
+      await dialog.getByRole("button", {name: /View all/}).click();
+    }
+  });
+
   it("renders the logo, tabs, search and account controls on one row on wide screens", async () => {
     const {innerHeight, innerWidth} = window;
 

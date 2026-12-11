@@ -31,6 +31,7 @@ export * from "./date-picker";
 export * from "./date-range-picker";
 export * from "./drawer";
 export * from "./drop-zone";
+export * from "./pricing-card";
 export * from "./progress-bar";
 export * from "./progress-circle";
 export * from "./search-bar";

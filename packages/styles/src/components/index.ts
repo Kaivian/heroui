@@ -14,6 +14,7 @@ export * from "./calendar";
 export * from "./calendar-year-picker";
 export * from "./range-calendar";
 export * from "./card";
+export * from "./pricing-card";
 export * from "./checkbox";
 export * from "./checkbox-group";
 export * from "./chip";

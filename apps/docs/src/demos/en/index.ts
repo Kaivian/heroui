@@ -16,6 +16,7 @@ import {
   inputControls,
   meterControls,
   numberFieldControls,
+  pricingCardControls,
   progressBarControls,
   progressCircleControls,
   radioGroupControls,
@@ -625,6 +626,33 @@ export const demos: Record<string, DemoItem> = {
   "calendar-custom-styles": {
     loader: () => import("./calendar/custom-styles").then((m) => m.CustomStyles),
     file: "en/calendar/custom-styles.tsx",
+  },
+
+  // Pricing Card demos
+  "pricing-card-basic": {
+    loader: () => import("./pricing-card/basic").then((m) => m.Basic),
+    file: "en/pricing-card/basic.tsx",
+    controls: pricingCardControls,
+  },
+  "pricing-card-compare-plans": {
+    loader: () => import("./pricing-card/compare-plans").then((m) => m.ComparePlans),
+    file: "en/pricing-card/compare-plans.tsx",
+  },
+  "pricing-card-billing-period": {
+    loader: () => import("./pricing-card/billing-period").then((m) => m.BillingPeriod),
+    file: "en/pricing-card/billing-period.tsx",
+  },
+  "pricing-card-per-seat": {
+    loader: () => import("./pricing-card/per-seat").then((m) => m.PerSeat),
+    file: "en/pricing-card/per-seat.tsx",
+  },
+  "pricing-card-horizontal": {
+    loader: () => import("./pricing-card/horizontal").then((m) => m.Horizontal),
+    file: "en/pricing-card/horizontal.tsx",
+  },
+  "pricing-card-custom-styles": {
+    loader: () => import("./pricing-card/custom-styles").then((m) => m.CustomStyles),
+    file: "en/pricing-card/custom-styles.tsx",
   },
 
   // Card Demo

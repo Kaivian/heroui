@@ -240,3 +240,12 @@
 .input-group--full-width {
   @apply w-full;
 }
+
+:where([data-design-theme="tunepane"]) .input-group {
+  --radius-field: 0.2rem;
+  --field-border: var(--tunepane-field-border);
+  --field-border-hover: color-mix(in oklab, var(--field-foreground) 16%, transparent);
+  --field-border-focus: var(--focus);
+  border-width: 1px;
+  border-radius: var(--radius-field);
+}

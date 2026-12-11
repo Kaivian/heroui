@@ -62,6 +62,16 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
         <CollapsibleCode code={example} title="AppNavigation.tsx" />
         <p>
           {lang === "cn"
+            ? "为全部导航项设置 href，并使 activeTab 与路由同步，即可显示导航链接。可用 React Aria RouterProvider 接入客户端路由，或用 guestUpload 向访客显示上传操作。"
+            : "Give every tab an href and set activeTab from the current route to render navigation links. Use an empty activeTab for other routes and React Aria’s RouterProvider for client-side navigation. Enable guestUpload when guests can visit your upload page."}
+        </p>
+        <p>
+          {lang === "cn"
+            ? "通过 searchField 自定义桌面和移动搜索框。通过 renderInbox(panel, close) 自定义消息和通知内容。导航后调用 close()，弹层的焦点和关闭行为由组件管理。"
+            : "Pass your autocomplete as searchField to use it on desktop and in the mobile Search section. Use renderInbox(panel, close) for custom message and notification content. Call close() after navigation. The bar manages the popover or drawer and its focus."}
+        </p>
+        <p>
+          {lang === "cn"
             ? "使用 tabs、accountItems、utilsItems 和 moreGroups 自定义导航。activeTab 和 onTabChange 可与路由同步。默认在小于 48rem 的视口显示移动布局，可通过 mobileQuery 修改断点。"
             : "Use tabs, accountItems, utilsItems and moreGroups to configure navigation. Sync activeTab and onTabChange with your router. Viewports below 48rem use the mobile layout. Set mobileQuery to change the breakpoint."}
         </p>

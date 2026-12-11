@@ -26,3 +26,7 @@
 [aria-invalid="true"] .label {
   @apply text-danger;
 }
+
+:where([data-design-theme="tunepane"]) .label {
+  @apply text-sm leading-5 font-semibold;
+}

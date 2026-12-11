@@ -34,6 +34,33 @@ describe("TunepaneNavigationBar", () => {
     expect(ref.current).toHaveAttribute("data-slot", "tunepane-navigation-bar");
   });
 
+  it.each(["desktop", "mobile"] as const)(
+    "supports routed tabs and custom inbox content on %s",
+    async (layout) => {
+      const user = setupUser();
+      const onInboxOpen = vi.fn();
+
+      render(
+        <TunepaneNavigationBar
+          activeTab="search"
+          layout={layout}
+          renderInbox={(panel, close) => <button onClick={close}>Close {panel}</button>}
+          searchField={<input aria-label="Catalog search" />}
+          tabs={[{href: "/search", id: "search", isSearch: true, label: "Search"}]}
+          unreadMessages={2}
+          user={{name: "Kai", slug: "kai"}}
+          onInboxOpen={onInboxOpen}
+        />,
+      );
+      expect(screen.getByRole("link", {name: "Search"})).toHaveAttribute("aria-current", "page");
+      expect(screen.getByRole("textbox", {name: "Catalog search"})).toBeVisible();
+      await user.click(screen.getByRole("button", {name: "Messages, 2 unread"}));
+      expect(onInboxOpen).toHaveBeenCalledWith("messages");
+      await user.click(await screen.findByRole("button", {name: "Close messages"}));
+      expect(screen.queryByRole("button", {name: "Close messages"})).not.toBeInTheDocument();
+    },
+  );
+
   it("calls the search handler with a trimmed query", async () => {
     const user = setupUser();
     const onSearch = vi.fn();

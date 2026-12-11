@@ -17,6 +17,7 @@ import type {
   InputProps,
   MeterProps,
   NumberFieldProps,
+  PricingCardProps,
   ProgressBarProps,
   ProgressCircleProps,
   RadioGroupProps,
@@ -39,6 +40,10 @@ import {defineControls} from "@/lib/demo-controls";
  * demo with `controls` in `en/index.ts` / `cn/index.ts`. The demo must accept
  * `props` and spread them (see `@/lib/demo-controls`).
  */
+
+export const pricingCardControls = defineControls<PricingCardProps>()({
+  variant: {type: "enum", options: ["default", "featured"], default: "default"},
+});
 
 export const buttonControls = defineControls<ButtonProps>()({
   variant: {

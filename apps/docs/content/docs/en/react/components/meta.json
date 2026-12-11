@@ -68,6 +68,7 @@
     "(feedback)/spinner",
     "---Layout---",
     "(layout)/card",
+    "(layout)/pricing-card",
     "(layout)/separator",
     "(layout)/surface",
     "(layout)/toolbar",
