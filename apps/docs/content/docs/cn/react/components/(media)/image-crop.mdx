@@ -1,0 +1,77 @@
+---
+title: Image Crop
+description: 支持拖拽平移、缩放、键盘微调以及圆形或矩形遮罩的弹窗图片裁剪组件。
+links:
+  source: image-crop/image-crop.tsx
+  styles: image-crop.css
+  storybook: Components/Media/ImageCrop
+---
+
+## 用法
+
+<ComponentPreview name="image-crop-avatar" />
+
+## 结构
+
+```tsx
+import {ImageCrop} from "@heroui/react";
+
+export default () => (
+  <ImageCrop
+    aspectRatio={1}
+    isOpen={isOpen}
+    shape="round"
+    src={src}
+    onCropComplete={(result) => {
+      // result.file, result.url, result.area
+    }}
+    onOpenChange={setIsOpen}
+  />
+);
+```
+
+## 示例
+
+### 横幅裁剪
+
+<ComponentPreview name="image-crop-banner" />
+
+## 样式参考
+
+HeroUI 遵循 [BEM](https://bem.info/en/methodology/) 命名规范，确保组件变体和状态易于复用和自定义。
+
+### CSS 类名
+
+Image Crop 组件使用以下 CSS 类名（[查看源码样式](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/image-crop.css)）：
+
+#### 基础类 [!toc]
+
+- `.image-crop` - 弹窗内容根容器
+- `.image-crop__viewport` - 支持平移和缩放的交互视口
+- `.image-crop__mask` - 裁剪遮罩层（`round` 或 `rect`）
+- `.image-crop__controls` - 缩放滑块与重置控件区域
+
+## API 参考
+
+### ImageCrop
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `isOpen` | `boolean` | - | 裁剪弹窗是否打开 |
+| `onOpenChange` | `(isOpen: boolean) => void` | - | 弹窗开关状态变化回调 |
+| `src` | `string \| null` | - | 源图片 URL 或 data URL |
+| `shape` | `'round' \| 'rect'` | `'round'` | 裁剪遮罩形状 |
+| `aspectRatio` | `number` | `1` (round) / `16/9` (rect) | 目标宽高比 |
+| `title` | `string` | `'Crop image'` | 弹窗标题 |
+| `fileName` | `string` | `'cropped-image'` | 输出文件名 |
+| `maxWidth` | `number` | - | 输出最大宽度（像素） |
+| `maxHeight` | `number` | - | 输出最大高度（像素） |
+| `minZoom` | `number` | `1` | 最小缩放倍数 |
+| `maxZoom` | `number` | `3` | 最大缩放倍数 |
+| `saveLabel` | `string` | `'Save'` | 保存按钮文案 |
+| `cancelLabel` | `string` | `'Cancel'` | 取消按钮文案 |
+| `onCropComplete` | `(result: CropResult) => Promise<void> \| void` | - | 裁剪完成回调，返回裁剪结果 |
+
+## 相关组件
+
+<RelatedComponents component="image-crop" />

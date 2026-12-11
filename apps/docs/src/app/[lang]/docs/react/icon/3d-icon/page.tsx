@@ -17,8 +17,8 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
       <DocsTitle>3D icon</DocsTitle>
       <DocsDescription>
         {lang === "cn"
-          ? "Tunepane 主题专属 3D 图标集合，支持通过 className 自定义颜色与尺寸。"
-          : "Dimensional 3D icons crafted for the Tunepane theme, customizable via className."}
+          ? "Tunepane 主题专属 3D 图标集合，支持通过 size（xs 至 2xl）、className、color 与 fill 自定义。"
+          : "Dimensional 3D icons crafted for the Tunepane theme, customizable via size (xs–2xl), className, color, and fill."}
       </DocsDescription>
       <Preview />
     </DocsPage>

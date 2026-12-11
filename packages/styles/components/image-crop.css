@@ -1,0 +1,126 @@
+/* -------------------------------------------------------------------------------------------------
+ * ImageCrop Component Styles
+ * Block: image-crop
+ * -----------------------------------------------------------------------------------------------*/
+
+.image-crop {
+  @apply flex flex-col gap-3;
+}
+
+.image-crop .image-crop__body {
+  @apply flex flex-col gap-4;
+}
+
+.image-crop__stage {
+  @apply flex w-full items-center justify-center rounded-xl border border-border/60 bg-surface-secondary/70 p-4;
+}
+
+.image-crop__viewport {
+  @apply relative mx-auto w-full overflow-hidden rounded-lg bg-surface-secondary select-none;
+  touch-action: none;
+  cursor: grab;
+
+  &:active,
+  &[data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.image-crop__image {
+  @apply pointer-events-none absolute top-1/2 left-1/2 block select-none;
+  max-width: none;
+  max-height: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.image-crop__overlay {
+  @apply pointer-events-none absolute inset-0 flex items-center justify-center;
+}
+
+.image-crop__frame {
+  @apply pointer-events-none h-full w-full border-2 border-white/80;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+}
+
+.image-crop__frame--round {
+  @apply rounded-full;
+}
+
+.image-crop__frame--rect {
+  @apply rounded-md;
+}
+
+.image-crop__controls {
+  @apply flex items-center gap-2 rounded-lg bg-surface-secondary/60 px-2.5 py-1.5;
+}
+
+.image-crop__zoom-group {
+  @apply flex min-w-0 flex-1 items-center gap-2;
+}
+
+.image-crop .image-crop__slider {
+  @apply min-w-24 flex-1;
+
+  gap: 0;
+  grid-template-areas: "track";
+  grid-template-columns: 1fr;
+}
+
+.image-crop__zoom-value {
+  @apply min-w-11 text-right text-xs font-medium text-muted tabular-nums select-none;
+}
+
+.image-crop__error {
+  @apply rounded-md bg-danger/10 px-3 py-2 text-sm text-danger;
+}
+
+.image-crop .image-crop__footer {
+  @apply flex items-center justify-between gap-3;
+}
+
+.image-crop__actions {
+  @apply flex items-center gap-2;
+}
+
+/* Tunepane theme overrides */
+[data-design-theme="tunepane"] .image-crop {
+  .image-crop__stage {
+    border: 1px solid color-mix(in oklab, var(--foreground) 14%, var(--surface));
+    border-radius: 0.375rem;
+    background-color: color-mix(in oklab, var(--foreground) 4%, var(--surface));
+  }
+
+  .image-crop__viewport {
+    border-radius: 0.25rem;
+  }
+
+  .image-crop__frame {
+    border-color: color-mix(in oklab, var(--accent) 45%, white);
+  }
+
+  .image-crop__frame--rect {
+    border-radius: 0.2rem;
+  }
+
+  .image-crop__controls {
+    border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    border-radius: 0.25rem;
+    background-color: color-mix(in oklab, var(--foreground) 4%, var(--surface));
+  }
+
+  .image-crop__zoom-value {
+    font-weight: 600;
+    color: var(--focus);
+  }
+
+  .image-crop__error {
+    border-radius: 0.25rem;
+  }
+}

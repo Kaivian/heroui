@@ -526,6 +526,14 @@ const componentsMap: Record<string, ComponentInfo> = {
     name: "typography",
     title: "Typography",
   },
+  waveform: {
+    category: "media",
+    description:
+      "Interactive audio waveform visualizer with loading states, preview clips, phases, and RGB spectrum decks",
+    href: "/docs/components/waveform",
+    name: "waveform",
+    title: "Waveform",
+  },
 };
 
 // Define relationships between components
@@ -810,6 +818,7 @@ const componentRelationships: Record<string, string[]> = {
   togglebuttongroup: ["togglebutton", "buttongroup", "button"],
   toolbar: ["buttongroup", "togglebuttongroup", "separator", "button"],
   tooltip: ["button", "popover"],
+  waveform: ["slider", "progressbar", "skeleton", "meter", "button"],
 };
 
 /**

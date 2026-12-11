@@ -4,8 +4,6 @@ import type {HTMLAttributes, ReactNode} from "react";
 import {Bars, Xmark} from "@gravity-ui/icons";
 import {TreeContextProvider} from "fumadocs-ui/contexts/tree";
 
-import {SidebarThemeSelect} from "@/components/docs-shell/sidebar-theme-select";
-
 import {LayoutBody, LayoutContextProvider} from "./client";
 import {Sidebar, SidebarContent, SidebarDrawer, SidebarTrigger, SidebarViewport} from "./sidebar";
 import {SidebarNav} from "./sidebar-nav";
@@ -67,7 +65,6 @@ export function DocsLayout({
                   {sidebarHeader}
                 </div>
               ) : null}
-              <SidebarThemeSelect />
               <SidebarViewport>
                 <SidebarNav />
               </SidebarViewport>
@@ -81,7 +78,6 @@ export function DocsLayout({
               <SidebarTrigger className={`${ICON_BUTTON} absolute end-3 top-3`}>
                 <Xmark />
               </SidebarTrigger>
-              <SidebarThemeSelect />
               <SidebarViewport>
                 <SidebarNav />
               </SidebarViewport>

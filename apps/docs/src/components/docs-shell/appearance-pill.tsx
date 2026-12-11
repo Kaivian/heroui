@@ -1,5 +1,7 @@
 "use client";
 
+import type {DesignThemeOption} from "@/hooks/use-design-theme";
+
 import {ChevronDown, Display, Moon, Palette, Sun} from "@gravity-ui/icons";
 import {
   Button,
@@ -76,6 +78,99 @@ function ModeToggle() {
   );
 }
 
+const HEROUI_THEMES = DESIGN_THEMES.filter(({id}) => id !== "tunepane");
+const APP_THEMES = DESIGN_THEMES.filter(({id}) => id === "tunepane");
+
+function TunepaneLogoMark({className}: {className?: string}) {
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 -8 97 123">
+      <path
+        d="M12 13 57 0C64-2 70 3 70 10v12L39 31c-7 2-10 6-10 13v42l-14 4C7 92 0 87 0 79V29c0-8 4-13 12-16Z"
+        fill="#f0f2f3"
+      />
+      <path
+        d="m70 22 12-4c8-2 15 3 15 11v49c0 8-4 13-12 16l-43 13c-7 2-13-3-13-10V86l31-9c7-2 10-6 10-13Z"
+        fill="#73d1ea"
+      />
+    </svg>
+  );
+}
+
+function renderThemeOption(item: DesignThemeOption) {
+  return (
+    <ListBox.Item
+      key={item.id}
+      id={item.id}
+      textValue={item.label}
+      className={cn(
+        // `m-0`: list items after the first get a top margin, which offsets grid rows.
+        "group m-0 flex h-auto min-h-0 flex-col items-center gap-2 rounded-xl p-0",
+        "hover:bg-transparent data-[hovered=true]:bg-transparent data-[selected=true]:bg-transparent",
+      )}
+    >
+      {item.id === "tunepane" ? (
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#131415] transition-shadow",
+            "group-data-[selected=true]:ring-2 group-data-[selected=true]:ring-accent group-data-[selected=true]:ring-offset-2 group-data-[selected=true]:ring-offset-(--docs-popover)",
+          )}
+        >
+          <TunepaneLogoMark className="h-5 w-auto" />
+        </span>
+      ) : (
+        <Image
+          alt=""
+          height={40}
+          placeholder="blur"
+          src={item.image}
+          width={40}
+          className={cn(
+            "size-10 shrink-0 rounded-full bg-(--docs-track) transition-shadow",
+            "group-data-[selected=true]:ring-2 group-data-[selected=true]:ring-accent group-data-[selected=true]:ring-offset-2 group-data-[selected=true]:ring-offset-(--docs-popover)",
+          )}
+        />
+      )}
+      <span className="text-xs leading-4 font-medium text-(--docs-fg-muted) group-data-[selected=true]:text-foreground">
+        {item.label}
+      </span>
+    </ListBox.Item>
+  );
+}
+
+function ThemeGridSection({
+  active,
+  ariaLabel,
+  items,
+  onSelect,
+}: {
+  active: string;
+  ariaLabel: string;
+  items: DesignThemeOption[];
+  onSelect: (id: string) => void;
+}) {
+  const selectedKeys = items.some(({id}) => id === active) ? new Set([active]) : new Set<string>();
+
+  return (
+    <ListBox
+      aria-label={ariaLabel}
+      // `overflow-visible`: the list box clips by default, which cut off the selected ring.
+      className="grid grid-cols-4 gap-x-0 gap-y-4 overflow-visible p-0"
+      items={items}
+      layout="grid"
+      selectedKeys={selectedKeys}
+      selectionMode="single"
+      onSelectionChange={(keys) => {
+        if (keys === "all") return;
+        const selected = [...keys][0];
+
+        if (typeof selected === "string") onSelect(selected);
+      }}
+    >
+      {renderThemeOption}
+    </ListBox>
+  );
+}
+
 function ThemePicker() {
   const dict = useDictionary().themes;
   const {active, builderHref, current, selectTheme, setVibrantPalette, vibrant} = useDesignTheme();
@@ -97,13 +192,19 @@ function ThemePicker() {
             className="relative size-4 shrink-0 overflow-hidden rounded-full bg-(--docs-track)"
           >
             {mounted ? (
-              <Image
-                alt=""
-                className="size-full object-cover"
-                height={16}
-                src={current.image}
-                width={16}
-              />
+              current.id === "tunepane" ? (
+                <span className="flex size-full items-center justify-center bg-[#131415]">
+                  <TunepaneLogoMark className="h-2.5 w-auto" />
+                </span>
+              ) : (
+                <Image
+                  alt=""
+                  className="size-full object-cover"
+                  height={16}
+                  src={current.image}
+                  width={16}
+                />
+              )
             ) : null}
           </span>
           <ChevronDown
@@ -117,49 +218,19 @@ function ThemePicker() {
         placement="bottom end"
       >
         <Popover.Dialog className="flex flex-col gap-4 px-4 pt-5 pb-4">
-          <ListBox
-            aria-label={dict.designTheme}
-            // `overflow-visible`: the list box clips by default, which cut off the selected ring.
-            className="grid grid-cols-4 gap-x-0 gap-y-4 overflow-visible p-0"
-            items={DESIGN_THEMES}
-            layout="grid"
-            selectedKeys={new Set([active])}
-            selectionMode="single"
-            onSelectionChange={(keys) => {
-              if (keys === "all") return;
-              const selected = [...keys][0];
-
-              if (typeof selected === "string") selectTheme(selected);
-            }}
-          >
-            {(item) => (
-              <ListBox.Item
-                key={item.id}
-                id={item.id}
-                textValue={item.label}
-                className={cn(
-                  // `m-0`: list items after the first get a top margin, which offsets grid rows.
-                  "group m-0 flex h-auto min-h-0 flex-col items-center gap-2 rounded-xl p-0",
-                  "hover:bg-transparent data-[hovered=true]:bg-transparent data-[selected=true]:bg-transparent",
-                )}
-              >
-                <Image
-                  alt=""
-                  height={40}
-                  placeholder="blur"
-                  src={item.image}
-                  width={40}
-                  className={cn(
-                    "size-10 shrink-0 rounded-full bg-(--docs-track) transition-shadow",
-                    "group-data-[selected=true]:ring-2 group-data-[selected=true]:ring-accent group-data-[selected=true]:ring-offset-2 group-data-[selected=true]:ring-offset-(--docs-popover)",
-                  )}
-                />
-                <span className="text-xs leading-4 font-medium text-(--docs-fg-muted) group-data-[selected=true]:text-foreground">
-                  {item.label}
-                </span>
-              </ListBox.Item>
-            )}
-          </ListBox>
+          <ThemeGridSection
+            active={active}
+            ariaLabel={dict.designTheme}
+            items={HEROUI_THEMES}
+            onSelect={selectTheme}
+          />
+          <Separator className="bg-(--docs-divider)" />
+          <ThemeGridSection
+            active={active}
+            ariaLabel={dict.myApps}
+            items={APP_THEMES}
+            onSelect={selectTheme}
+          />
           <Separator className="bg-(--docs-divider)" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">

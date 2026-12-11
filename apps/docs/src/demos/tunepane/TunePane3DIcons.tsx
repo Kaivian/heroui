@@ -3,7 +3,28 @@
 import type {TunepaneIconProps} from "@heroui/react";
 import type {ComponentType} from "react";
 
-import {Button, CodeBlock, Modal, TunepaneCredit, Typography} from "@heroui/react";
+import {
+  Button,
+  CodeBlock,
+  Modal,
+  TAlbum3D,
+  TAmplify3D,
+  TBenefits3D,
+  TChord3D,
+  TDistribute3D,
+  TFans3D,
+  TInsights3D,
+  TMaster3D,
+  TMixset3D,
+  TPlaylist3D,
+  TReplace3D,
+  TRepost3D,
+  TTrack3D,
+  TUpload3D,
+  TWatermark3D,
+  TunepaneCredit,
+  Typography,
+} from "@heroui/react";
 import {Check, Copy, Download} from "lucide-react";
 import {useCallback, useEffect, useRef, useState} from "react";
 
@@ -16,10 +37,100 @@ export interface TunePane3DIconItem {
 
 export const TUNE_PANE_3D_ICONS: TunePane3DIconItem[] = [
   {
+    Icon: TInsights3D,
+    id: "t-insights-3d",
+    importName: "TInsights3D",
+    name: "Insights",
+  },
+  {
     Icon: TunepaneCredit,
     id: "tunepane-credit",
     importName: "TunepaneCredit",
     name: "Tunepane Credit",
+  },
+  {
+    Icon: TFans3D,
+    id: "t-fans-3d",
+    importName: "TFans3D",
+    name: "Fans",
+  },
+  {
+    Icon: TUpload3D,
+    id: "t-upload-3d",
+    importName: "TUpload3D",
+    name: "Upload",
+  },
+  {
+    Icon: TBenefits3D,
+    id: "t-benefits-3d",
+    importName: "TBenefits3D",
+    name: "Benefits",
+  },
+  {
+    Icon: TAmplify3D,
+    id: "t-amplify-3d",
+    importName: "TAmplify3D",
+    name: "Amplify",
+  },
+  {
+    Icon: TReplace3D,
+    id: "t-replace-3d",
+    importName: "TReplace3D",
+    name: "Replace",
+  },
+  {
+    Icon: TDistribute3D,
+    id: "t-distribute-3d",
+    importName: "TDistribute3D",
+    name: "Distribute",
+  },
+  {
+    Icon: TMaster3D,
+    id: "t-master-3d",
+    importName: "TMaster3D",
+    name: "Master",
+  },
+  {
+    Icon: TRepost3D,
+    id: "t-repost-3d",
+    importName: "TRepost3D",
+    name: "Repost",
+  },
+  {
+    Icon: TTrack3D,
+    id: "t-track-3d",
+    importName: "TTrack3D",
+    name: "Track",
+  },
+  {
+    Icon: TAlbum3D,
+    id: "t-album-3d",
+    importName: "TAlbum3D",
+    name: "Album",
+  },
+  {
+    Icon: TPlaylist3D,
+    id: "t-playlist-3d",
+    importName: "TPlaylist3D",
+    name: "Playlist",
+  },
+  {
+    Icon: TMixset3D,
+    id: "t-mixset-3d",
+    importName: "TMixset3D",
+    name: "Mixset",
+  },
+  {
+    Icon: TWatermark3D,
+    id: "t-watermark-3d",
+    importName: "TWatermark3D",
+    name: "Watermark",
+  },
+  {
+    Icon: TChord3D,
+    id: "t-chord-3d",
+    importName: "TChord3D",
+    name: "Chord",
   },
 ];
 
@@ -30,8 +141,8 @@ function serializeSvg(svgEl: SVGSVGElement | null): string {
 
   clone.removeAttribute("class");
   clone.removeAttribute("role");
-  clone.setAttribute("width", "28");
-  clone.setAttribute("height", "28");
+  clone.setAttribute("width", "16");
+  clone.setAttribute("height", "16");
 
   return new XMLSerializer().serializeToString(clone);
 }
@@ -80,17 +191,17 @@ export function TunePane3DIcons() {
         `import {${selected.importName}} from "@heroui/react";`,
         ``,
         `export function Example(props: TunepaneIconProps) {`,
-        `  return <${selected.importName} className="size-7 text-foreground" {...props} />;`,
+        `  return <${selected.importName} className="text-foreground" size="lg" {...props} />;`,
         `}`,
       ].join("\n")
     : "";
   const jsxSnippet = selected
-    ? `<${selected.importName} className="size-7 text-foreground" />`
+    ? `<${selected.importName} className="text-foreground" size="lg" />`
     : "";
 
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,112px)] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-5">
         {TUNE_PANE_3D_ICONS.map((item) => {
           const {Icon, id, name} = item;
 
@@ -98,13 +209,13 @@ export function TunePane3DIcons() {
             <div key={id} className="flex flex-col items-center gap-2">
               <button
                 aria-label={`Inspect ${name} icon`}
-                className="group flex aspect-square w-full cursor-pointer items-center justify-center rounded-2xl border border-border/60 bg-surface text-foreground transition-colors hover:border-border hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="group flex aspect-square w-28 cursor-pointer items-center justify-center rounded-2xl border border-border/60 bg-surface text-foreground transition-colors hover:border-border hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 type="button"
                 onClick={() => setSelected(item)}
               >
                 <Icon className="size-11 transition-transform duration-150 group-hover:scale-105" />
               </button>
-              <span className="w-full truncate text-center text-sm font-medium text-foreground">
+              <span className="w-full text-center text-sm leading-snug font-medium text-balance break-words text-foreground">
                 {name}
               </span>
             </div>

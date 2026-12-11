@@ -1,0 +1,97 @@
+---
+title: Banner
+description: 用于个人主页或页面顶部的横幅组件，支持封面图、遮罩层、悬停操作栏以及主色调渐变回退。
+links:
+  source: banner/banner.tsx
+  styles: banner.css
+  storybook: Components/Media/Banner
+---
+
+## 用法
+
+<ComponentPreview name="banner-default" />
+
+## 结构
+
+```tsx
+import {Banner, Button} from "@heroui/react";
+
+export default () => (
+  <Banner hasImage>
+    <Banner.Image showScrim alt="封面" src="..." />
+    <Banner.Content>{/* 可选的前景内容 */}</Banner.Content>
+    <Banner.Actions showOnHover>
+      <Button size="sm" variant="secondary">
+        更换封面
+      </Button>
+    </Banner.Actions>
+  </Banner>
+);
+```
+
+## 示例
+
+### 带封面图
+
+<ComponentPreview name="banner-with-image" />
+
+### 主色调渐变
+
+<ComponentPreview name="banner-dominant-gradient" />
+
+### 尺寸
+
+<ComponentPreview name="banner-sizes" />
+
+## 样式参考
+
+HeroUI 遵循 [BEM](https://bem.info/en/methodology/) 命名规范，确保组件变体和状态易于复用和自定义。
+
+### CSS 类名
+
+Banner 组件使用以下 CSS 类名（[查看源码样式](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/banner.css)）：
+
+#### 基础类 [!toc]
+
+- `.banner` - 横幅根容器
+- `.banner__image` - 封面图片元素
+- `.banner__ambient` - 主色调提取不可用时的氛围图回退元素
+- `.banner__scrim` - 图片上方的渐变遮罩层
+- `.banner__content` - 前景内容容器
+- `.banner__actions` - 操作栏容器
+
+## API 参考
+
+### Banner
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `hasImage` | `boolean` | `false` | 当前是否显示显式封面图片 |
+| `dominantColorFrom` | `string \| null` | - | 未设置封面图时用于采样主色调渐变的图片来源 URL（如头像） |
+| `gradientSeed` | `string` | - | 用于生成确定性回退渐变的种子字符串 |
+| `fallbackGradient` | `string` | - | 主色调提取失败时使用的显式 CSS 背景/渐变 |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 横幅高度预设 |
+| `radius` | `'none' \| 'md' \| 'lg'` | `'none'` | 圆角预设 |
+
+### Banner.Image
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `showScrim` | `boolean` | `false` | 是否在图片上方渲染渐变遮罩层 |
+
+同时支持原生 `img` 属性。
+
+### Banner.Actions
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `showOnHover` | `boolean` | `false` | 仅在横幅悬停、内部聚焦或 `isVisible` 为 true 时显示操作栏 |
+| `isVisible` | `boolean` | `false` | 即使启用了 `showOnHover` 也强制保持操作栏可见 |
+
+### Banner.Content
+
+前景内容容器，支持原生 `div` 属性。
+
+## 相关组件
+
+<RelatedComponents component="banner" />

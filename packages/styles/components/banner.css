@@ -1,0 +1,72 @@
+/* Base banner styles */
+.banner {
+  @apply relative h-[260px] w-full overflow-hidden bg-default;
+}
+
+/* Size modifiers */
+.banner--sm {
+  @apply h-[180px];
+}
+
+.banner--md {
+  /* No layout styles as this is the default size */
+}
+
+.banner--lg {
+  @apply h-[340px];
+}
+
+/* Radius modifiers */
+.banner--radius-none {
+  @apply rounded-none;
+}
+
+.banner--radius-md {
+  @apply rounded-md;
+}
+
+.banner--radius-lg {
+  @apply rounded-lg;
+}
+
+/* Ambient blurred fallback image (used on CORS/decode failure) */
+.banner__ambient {
+  @apply pointer-events-none absolute inset-0 size-full scale-110 object-cover blur-2xl;
+}
+
+/* Main banner image */
+.banner__image {
+  @apply absolute inset-0 size-full object-cover;
+}
+
+/* Left-dark to right-light scrim */
+.banner__scrim {
+  @apply pointer-events-none absolute inset-0;
+
+  background: linear-gradient(
+    95deg,
+    rgb(0 0 0 / 0.55) 0%,
+    rgb(0 0 0 / 0.25) 50%,
+    rgb(255 255 255 / 0.12) 100%
+  );
+}
+
+/* Overlay actions container */
+.banner__actions {
+  @apply absolute top-3 right-3 z-20 flex items-center gap-2 transition-opacity duration-150 motion-reduce:transition-none;
+}
+
+.banner__actions[data-show-on-hover="true"] {
+  @apply pointer-events-none opacity-0;
+}
+
+.banner:hover .banner__actions[data-show-on-hover="true"],
+.banner:focus-within .banner__actions[data-show-on-hover="true"],
+.banner__actions[data-visible="true"] {
+  @apply pointer-events-auto opacity-100;
+}
+
+/* Foreground content slot */
+.banner__content {
+  @apply relative z-10 flex size-full items-end p-4;
+}

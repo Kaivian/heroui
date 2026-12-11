@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import {Analytics} from "@vercel/analytics/next";
 import {NextProvider} from "fumadocs-core/framework/next";
 import {TreeContextProvider} from "fumadocs-ui/contexts/tree";
-import {Geist_Mono, Inter} from "next/font/google";
+import {Geist, Geist_Mono, Inter} from "next/font/google";
 import {NuqsAdapter} from "nuqs/adapters/next/app";
 
 import {DesignThemeScript} from "@/components/design-theme-script";
@@ -27,6 +27,11 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const geist = Geist({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-geist",
+});
+
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
@@ -47,7 +52,7 @@ export default async function Layout({
   return (
     <html
       suppressHydrationWarning
-      className={`${inter.variable} ${geistMono.variable}`}
+      className={`${inter.variable} ${geist.variable} ${geistMono.variable}`}
       lang={getLanguageTag(lang)}
     >
       <head>

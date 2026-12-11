@@ -75,3 +75,27 @@
     @apply status-focused;
   }
 }
+
+/* Tunepane's crisp, compact overlay styling for tooltips. */
+[data-design-theme="tunepane"] .tooltip {
+  border: 1px solid color-mix(in oklab, var(--foreground) 22%, var(--overlay));
+  border-radius: 0.25rem;
+  padding: 0.375rem 0.625rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.22);
+
+  & [data-slot="overlay-arrow"] {
+    fill: var(--overlay);
+    stroke: color-mix(in oklab, var(--foreground) 22%, var(--overlay));
+  }
+}
+
+[data-design-theme="tunepane"] .tooltip__trigger {
+  border-radius: 0.2rem;
+
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}

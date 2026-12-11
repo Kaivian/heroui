@@ -2,6 +2,11 @@
   --accent: #94d9de;
   --accent-foreground: #131415;
   --focus: #3a666c;
+  --font-sans:
+    var(--font-geist, "Geist"), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 [data-design-theme="tunepane"]:is(.dark, [data-theme="dark"]) {

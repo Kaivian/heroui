@@ -260,6 +260,14 @@
   display: contents;
 }
 
+[data-design-theme="tunepane"] {
+  --font-sans:
+    var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
 [data-design-theme="tunepane"] [data-button-extensions] {
   display: none;
 }

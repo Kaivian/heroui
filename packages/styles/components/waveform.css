@@ -1,0 +1,764 @@
+/* -------------------------------------------------------------------------------------------------
+ * Waveform Component Styles
+ * Block: waveform
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform {
+  --waveform-accent-color: var(--accent);
+  --waveform-played: var(--waveform-accent-color);
+  --waveform-unplayed: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --waveform-hover-left: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --waveform-played-reflection: color-mix(in oklab, var(--waveform-accent-color) 42%, transparent);
+  --waveform-unplayed-reflection: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --waveform-hover-left-reflection: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --waveform-window-played: var(--waveform-accent-color);
+  --waveform-window-unplayed: var(--foreground);
+  --waveform-window-played-reflection: color-mix(
+    in oklab,
+    var(--waveform-accent-color) 42%,
+    transparent
+  );
+  --waveform-window-unplayed-reflection: color-mix(in oklab, var(--foreground) 38%, transparent);
+  --waveform-outside: var(--waveform-unplayed);
+  --waveform-outside-reflection: var(--waveform-unplayed-reflection);
+  --waveform-played-dim: color-mix(in oklab, var(--waveform-accent-color) 40%, transparent);
+  --waveform-played-dim-reflection: color-mix(
+    in oklab,
+    var(--waveform-accent-color) 18%,
+    transparent
+  );
+  --waveform-baseline: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --waveform-baseline-loading: color-mix(in oklab, var(--waveform-accent-color) 40%, transparent);
+  --waveform-playhead: var(--foreground);
+  --waveform-scrub-line: color-mix(in oklab, var(--foreground) 85%, transparent);
+  --waveform-dot: var(--waveform-accent-color);
+  --waveform-surface: transparent;
+
+  @apply relative isolate grid w-full items-center gap-x-3 gap-y-2.5 select-none;
+
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.waveform:has(.waveform__region[data-mode="window"]),
+.waveform:has(.waveform__comment-user-pin) {
+  padding-bottom: 1.5rem;
+}
+
+:is(.dark, [data-theme="dark"]) .waveform {
+  --waveform-unplayed: #5c5c64;
+  --waveform-hover-left: #b8b8c2;
+  --waveform-unplayed-reflection: rgba(255, 255, 255, 0.14);
+  --waveform-hover-left-reflection: rgba(255, 255, 255, 0.28);
+  --waveform-window-played: var(--waveform-accent-color);
+  --waveform-window-unplayed: #ffffff;
+  --waveform-window-played-reflection: color-mix(
+    in oklab,
+    var(--waveform-accent-color) 45%,
+    transparent
+  );
+  --waveform-window-unplayed-reflection: rgba(255, 255, 255, 0.38);
+  --waveform-played-dim: color-mix(in oklab, var(--waveform-accent-color) 42%, transparent);
+  --waveform-played-dim-reflection: color-mix(
+    in oklab,
+    var(--waveform-accent-color) 18%,
+    transparent
+  );
+  --waveform-baseline: rgba(255, 255, 255, 0.15);
+  --waveform-playhead: #ffffff;
+  --waveform-scrub-line: rgba(255, 255, 255, 0.9);
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Layout Slots
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__header {
+  @apply flex flex-wrap items-center justify-between gap-2 pb-1 text-xs text-muted;
+
+  grid-column: 1 / -1;
+}
+
+.waveform__body {
+  @apply relative grid w-full items-center gap-x-3 gap-y-2.5;
+
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.waveform__controls {
+  @apply flex flex-wrap items-center justify-between gap-2 pt-0.5;
+
+  grid-column: 1 / -1;
+}
+
+/* Default height (matches --md) */
+.waveform__track {
+  @apply relative flex h-16 min-w-0 flex-1 items-center justify-between overflow-visible rounded-md no-highlight;
+
+  background-color: var(--waveform-surface);
+  touch-action: pan-y;
+
+  &[data-interactive="true"] {
+    @apply cursor-pointer;
+  }
+
+  &[data-seeking="true"] {
+    @apply cursor-grabbing;
+  }
+
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    @apply status-focused;
+  }
+
+  &[data-disabled="true"] {
+    @apply cursor-default;
+  }
+}
+
+.waveform:not(:has(> .waveform__time)) > .waveform__track,
+.waveform__body:not(:has(> .waveform__time)) > .waveform__track {
+  grid-column: 1 / -1;
+}
+
+.waveform__canvas {
+  @apply pointer-events-none absolute inset-0 block size-full transition-[filter] duration-200 ease-in-out motion-reduce:transition-none;
+}
+
+.waveform__baseline {
+  @apply pointer-events-none absolute inset-x-0 z-10 h-px -translate-y-1/2 transition-colors duration-300 motion-reduce:transition-none;
+
+  top: 67%;
+  background-color: var(--waveform-baseline);
+}
+
+.waveform[data-variant="bars"] .waveform__baseline {
+  top: 50%;
+}
+
+.waveform[data-status="loading"] .waveform__baseline {
+  background-color: var(--waveform-baseline-loading);
+}
+
+.waveform[data-status="empty"] .waveform__baseline {
+  height: 0;
+  border-top: 1px dashed var(--waveform-baseline);
+  background-color: transparent;
+}
+
+.waveform[data-status="error"] .waveform__baseline {
+  background-color: color-mix(in oklab, var(--danger) 40%, transparent);
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Scrub Line & Hover Add Comment Pin
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__scrub-line {
+  @apply pointer-events-none absolute inset-y-0 z-40;
+}
+
+.waveform__scrub-line::before {
+  content: "";
+  @apply block h-full w-[1.5px] -translate-x-1/2;
+
+  background-color: var(--waveform-scrub-line);
+}
+
+.waveform__scrub-tooltip {
+  @apply pointer-events-none absolute -top-6 left-0 flex -translate-x-1/2 items-center gap-1 rounded-md border border-border bg-overlay/95 px-1.5 py-0.5 font-mono text-[11px] leading-none font-medium whitespace-nowrap text-overlay-foreground shadow-overlay backdrop-blur-xs;
+}
+
+.waveform__scrub-line[data-edge="start"] .waveform__scrub-tooltip {
+  transform: translateX(0);
+}
+
+.waveform__scrub-line[data-edge="end"] .waveform__scrub-tooltip {
+  transform: translateX(-100%);
+}
+
+.waveform__comment-add-pin {
+  @apply pointer-events-none absolute z-40 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-neutral-950/95 text-white shadow-md backdrop-blur-xs;
+
+  top: 67%;
+}
+
+.waveform[data-variant="bars"] .waveform__comment-add-pin {
+  top: 50%;
+}
+
+.waveform__comment-user-pin {
+  @apply pointer-events-auto touch-target absolute z-30 flex -translate-x-1/2 -translate-y-1/2 cursor-grab flex-col items-center outline-none no-highlight active:cursor-grabbing;
+
+  top: 67%;
+  touch-action: none;
+
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    @apply rounded-full status-focused;
+  }
+}
+
+.waveform[data-variant="bars"] .waveform__comment-user-pin {
+  top: 50%;
+}
+
+.waveform__comment-user-avatar {
+  @apply flex size-6 items-center justify-center overflow-hidden rounded-full border-2 bg-surface-secondary text-[10px] font-bold text-foreground shadow-md transition-transform duration-150 motion-reduce:transition-none;
+
+  border-color: var(--waveform-accent-color);
+}
+
+.waveform__comment-user-pin:hover .waveform__comment-user-avatar,
+.waveform__comment-user-pin[data-dragging="true"] .waveform__comment-user-avatar {
+  @apply scale-115 motion-reduce:scale-100;
+}
+
+.waveform__comment-user-time {
+  @apply pointer-events-none absolute -bottom-5 rounded-xs bg-overlay/90 px-1 py-0.5 font-mono text-[10px] leading-none font-semibold whitespace-nowrap text-overlay-foreground shadow-xs;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Time Readout
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__time {
+  @apply flex h-16 shrink-0 flex-col items-end justify-between py-1 pl-1 font-mono text-xs font-semibold tabular-nums select-none;
+
+  &[data-orientation="inline"] {
+    @apply h-auto flex-row items-center gap-1.5 py-0;
+  }
+}
+
+.waveform__time-current {
+  @apply text-foreground;
+}
+
+.waveform__time-total {
+  @apply text-muted;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Redesigned Status Overlays: Loading / Error / Empty
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__loading {
+  @apply pointer-events-none relative z-20 flex size-full items-center justify-center overflow-hidden rounded-[inherit] select-none;
+}
+
+/* Baseline scanner beam ("Scanner Horizon") */
+.waveform__loading-scan {
+  --waveform-scan-direction: 1;
+
+  &:dir(rtl) {
+    --waveform-scan-direction: -1;
+  }
+
+  @apply pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 overflow-hidden;
+
+  top: 67%;
+
+  &::after {
+    content: "";
+    @apply absolute inset-y-0 left-0 w-2/5;
+
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--waveform-accent-color) 85%, white 15%) 50%,
+      transparent 100%
+    );
+    box-shadow: 0 0 12px color-mix(in oklab, var(--waveform-accent-color) 55%, transparent);
+    transform: translateX(calc(var(--waveform-scan-direction) * -100%));
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: waveform-scan-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+  }
+}
+
+.waveform[data-variant="bars"] .waveform__loading-scan {
+  top: 50%;
+}
+
+/* Studio status pill */
+.waveform__loading-indicator {
+  @apply relative z-20 inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/85 px-3 py-1 text-xs font-medium tracking-tight text-foreground shadow-sm backdrop-blur-sm;
+}
+
+.waveform__loading-eq {
+  @apply inline-flex h-3 items-end gap-[2px];
+}
+
+.waveform__loading-eq-bar {
+  @apply w-[2px] rounded-full;
+
+  height: 100%;
+  background-color: var(--waveform-dot);
+  transform-origin: bottom;
+  transform: scaleY(var(--waveform-eq-rest, 0.55));
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: waveform-eq-pulse 0.9s ease-in-out infinite;
+    animation-delay: var(--waveform-eq-delay, 0ms);
+  }
+}
+
+.waveform__loading-label {
+  @apply text-xs font-medium text-foreground/90;
+}
+
+/* Full-width edge-to-edge mirrored bar loaders ("bars" & per-bar "shimmer") */
+.waveform__loading-bars {
+  @apply pointer-events-none absolute inset-0 flex w-full items-center justify-between gap-[1px] overflow-hidden px-0.5;
+
+  mask-image: linear-gradient(90deg, transparent 0%, black 3%, black 97%, transparent 100%);
+}
+
+.waveform__loading-column {
+  @apply relative h-full min-w-[1px] flex-none;
+
+  width: 2px;
+}
+
+.waveform__loading-bar-top,
+.waveform__loading-bar-bottom {
+  @apply absolute left-0 w-full;
+}
+
+.waveform__loading-bar-top {
+  bottom: calc(33% + 1px);
+  height: var(--waveform-bar-top-h, 28%);
+  border-radius: 1.5px 1.5px 0 0;
+  transform-origin: bottom;
+}
+
+.waveform__loading-bar-bottom {
+  top: calc(67% + 1px);
+  height: var(--waveform-bar-bottom-h, 11%);
+  border-radius: 0 0 1.5px 1.5px;
+  transform-origin: top;
+}
+
+.waveform[data-variant="bars"] {
+  .waveform__loading-bar-top {
+    bottom: calc(50% + 1px);
+    height: var(--waveform-bar-top-h, 28%);
+  }
+
+  .waveform__loading-bar-bottom {
+    top: calc(50% + 1px);
+    height: var(--waveform-bar-top-h, 28%);
+  }
+}
+
+.waveform__loading--bars {
+  .waveform__loading-bar-top {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--waveform-accent-color) 62%, transparent),
+      var(--waveform-accent-color)
+    );
+  }
+
+  .waveform__loading-bar-bottom {
+    background-color: color-mix(in oklab, var(--waveform-accent-color) 32%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .waveform__loading-bar-top,
+    .waveform__loading-bar-bottom {
+      animation: waveform-harmonic-wave 1.5s ease-in-out infinite;
+      animation-delay: calc(var(--waveform-bar-index, 0) * 18ms);
+    }
+
+    &:dir(rtl) .waveform__loading-bar-top,
+    &:dir(rtl) .waveform__loading-bar-bottom {
+      animation-delay: calc(var(--waveform-bar-reverse-index, 0) * 18ms);
+    }
+  }
+}
+
+.waveform__loading--shimmer {
+  .waveform__loading-bar-top {
+    background-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+
+  .waveform__loading-bar-bottom {
+    background-color: color-mix(in oklab, var(--foreground) 9%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .waveform__loading-bar-top {
+      animation: waveform-bar-shimmer-top 1.85s ease-in-out infinite;
+      animation-delay: calc(var(--waveform-bar-index, 0) * 14ms);
+    }
+
+    .waveform__loading-bar-bottom {
+      animation: waveform-bar-shimmer-bottom 1.85s ease-in-out infinite;
+      animation-delay: calc(var(--waveform-bar-index, 0) * 14ms);
+    }
+
+    &:dir(rtl) .waveform__loading-bar-top,
+    &:dir(rtl) .waveform__loading-bar-bottom {
+      animation-delay: calc(var(--waveform-bar-reverse-index, 0) * 14ms);
+    }
+  }
+}
+
+.waveform__empty,
+.waveform__error {
+  @apply pointer-events-none relative z-20 flex size-full items-center justify-center px-3 text-center text-xs select-none;
+}
+
+.waveform__empty-pill {
+  @apply inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur-xs;
+}
+
+.waveform__error-pill {
+  @apply inline-flex items-center gap-2 rounded-full border border-danger/40 bg-danger/10 px-3 py-1 text-xs font-medium text-danger backdrop-blur-xs;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Markers (Comments & Cue Pins + Playback-Synced Tooltips)
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__markers {
+  @apply pointer-events-none absolute inset-0 z-20;
+}
+
+.waveform__marker {
+  @apply pointer-events-auto touch-target absolute flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-background bg-surface-secondary text-[10px] font-bold text-foreground shadow-sm transition-transform duration-150 no-highlight motion-reduce:transition-none;
+
+  top: 67%;
+
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] {
+      @apply z-30 scale-125 motion-reduce:scale-100;
+    }
+  }
+
+  &[data-active="true"] {
+    @apply z-30 scale-115 ring-2 ring-focus ring-offset-1 ring-offset-background motion-reduce:scale-100;
+  }
+
+  &[data-revealed="true"] {
+    @apply z-30 scale-130 ring-2 ring-offset-1 ring-offset-background motion-reduce:scale-100;
+
+    border-color: var(--waveform-accent-color);
+    --tw-ring-color: var(--waveform-accent-color);
+  }
+
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    @apply z-30 status-focused;
+  }
+
+  &[data-kind="cue"] {
+    @apply top-0 h-4 w-auto min-w-4 translate-y-0 rounded-xs px-1 font-mono text-[10px] leading-none text-white;
+  }
+}
+
+.waveform[data-variant="bars"] .waveform__marker:not([data-kind="cue"]) {
+  top: 50%;
+}
+
+.waveform__marker-tooltip {
+  @apply pointer-events-none absolute z-40 flex max-w-56 flex-col gap-0.5 rounded-lg border border-border bg-overlay/95 px-2.5 py-1.5 text-left text-xs text-overlay-foreground shadow-overlay backdrop-blur-xs transition-opacity duration-150 motion-reduce:transition-none;
+
+  top: calc(67% - 22px);
+  transform: translate(-50%, -100%);
+
+  &[data-edge="start"] {
+    transform: translate(0, -100%);
+  }
+
+  &[data-edge="end"] {
+    transform: translate(-100%, -100%);
+  }
+
+  &[data-kind="cue"] {
+    top: 22px;
+    transform: translate(-50%, 0);
+
+    &[data-edge="start"] {
+      transform: translate(0, 0);
+    }
+
+    &[data-edge="end"] {
+      transform: translate(-100%, 0);
+    }
+  }
+}
+
+.waveform[data-variant="bars"] .waveform__marker-tooltip:not([data-kind="cue"]) {
+  top: calc(50% - 22px);
+}
+
+.waveform__marker-tooltip-author {
+  @apply flex items-center justify-between gap-2 text-[11px] leading-tight font-semibold text-foreground;
+}
+
+.waveform__marker-tooltip-time {
+  @apply font-mono text-[10px] font-medium text-muted;
+}
+
+.waveform__marker-tooltip-text {
+  @apply truncate text-[11px] leading-snug text-foreground/90;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Region & Preview Window
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__region {
+  @apply pointer-events-none absolute inset-0 z-20;
+}
+
+.waveform__region-curtain {
+  @apply absolute inset-y-0;
+
+  background-color: color-mix(in oklab, var(--background) 64%, transparent);
+}
+
+.waveform__region-frame {
+  @apply absolute inset-y-0 rounded-md border-2;
+
+  border-color: color-mix(in oklab, var(--waveform-accent-color) 70%, var(--foreground));
+  background-color: color-mix(in oklab, var(--waveform-accent-color) 8%, transparent);
+}
+
+.waveform__region-time-start,
+.waveform__region-time-end {
+  @apply pointer-events-none absolute bottom-1 rounded-xs bg-overlay/85 px-1 py-0.5 font-mono text-[10px] leading-none font-semibold text-foreground;
+}
+
+.waveform__region-time-start {
+  @apply right-full mr-1.5;
+}
+
+.waveform__region-time-end {
+  @apply left-full ml-1.5;
+}
+
+.waveform__region-handle {
+  @apply pointer-events-auto absolute z-30 flex cursor-ew-resize items-center justify-center rounded-md border text-xs font-semibold outline-none no-highlight;
+
+  border-color: var(--waveform-accent-color);
+  background-color: var(--waveform-accent-color);
+  color: var(--accent-foreground);
+  touch-action: none;
+
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    @apply status-focused;
+  }
+
+  &[data-mode="window"] {
+    @apply -bottom-3 left-1/2 h-5 w-9 -translate-x-1/2 cursor-grab rounded-full shadow-sm active:cursor-grabbing;
+  }
+
+  &[data-mode="range"] {
+    @apply top-1/2 h-9 w-5 -translate-x-1/2 -translate-y-1/2 shadow-sm;
+  }
+}
+
+.waveform__region-handle-label {
+  @apply pointer-events-none absolute -top-6 rounded-sm bg-overlay px-1.5 py-0.5 font-mono text-[11px] font-semibold whitespace-nowrap text-overlay-foreground shadow-sm;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Phases & Playhead
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform__phases {
+  @apply pointer-events-none absolute inset-0 z-10;
+}
+
+.waveform__phase {
+  @apply absolute inset-y-0 border-l;
+}
+
+.waveform__phase-label {
+  @apply absolute top-1 left-1.5 max-w-24 truncate font-sans text-[11px] font-medium;
+}
+
+.waveform__playhead {
+  @apply pointer-events-none absolute inset-y-0 z-30 w-px;
+
+  background-color: var(--waveform-playhead);
+
+  &::before {
+    content: "";
+    @apply absolute -top-1 left-1/2 size-2 -translate-x-1/2 rotate-45 rounded-[1px];
+
+    background-color: inherit;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Size Variants
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform--sm {
+  .waveform__track,
+  .waveform__time {
+    @apply h-10;
+  }
+
+  .waveform__time {
+    @apply py-0 text-[11px];
+  }
+}
+
+.waveform--md {
+  /* Default dimensions defined on base .waveform__track & .waveform__time */
+}
+
+.waveform--lg {
+  .waveform__track,
+  .waveform__time {
+    @apply h-28;
+  }
+}
+
+.waveform--hero {
+  .waveform__track,
+  .waveform__time {
+    @apply h-36;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Color Variants
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform--accent {
+  --waveform-accent-color: var(--accent);
+}
+
+.waveform--default {
+  --waveform-accent-color: var(--foreground);
+}
+
+.waveform--success {
+  --waveform-accent-color: var(--success);
+}
+
+.waveform--warning {
+  --waveform-accent-color: var(--warning);
+}
+
+.waveform--danger {
+  --waveform-accent-color: var(--danger);
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Disabled State
+ * -----------------------------------------------------------------------------------------------*/
+
+.waveform[data-disabled="true"] {
+  @apply status-disabled;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Keyframes
+ * -----------------------------------------------------------------------------------------------*/
+
+@keyframes waveform-scan-sweep {
+  0% {
+    transform: translateX(calc(var(--waveform-scan-direction, 1) * -100%));
+  }
+  100% {
+    transform: translateX(calc(var(--waveform-scan-direction, 1) * 350%));
+  }
+}
+
+@keyframes waveform-eq-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes waveform-harmonic-wave {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleY(0.45);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+@keyframes waveform-bar-shimmer-top {
+  0%,
+  55%,
+  100% {
+    background-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+    opacity: 0.72;
+  }
+  24% {
+    background-color: color-mix(in oklab, var(--waveform-accent-color) 72%, var(--foreground) 28%);
+    opacity: 1;
+  }
+}
+
+@keyframes waveform-bar-shimmer-bottom {
+  0%,
+  55%,
+  100% {
+    background-color: color-mix(in oklab, var(--foreground) 9%, transparent);
+    opacity: 0.55;
+  }
+  24% {
+    background-color: color-mix(in oklab, var(--waveform-accent-color) 42%, transparent);
+    opacity: 0.9;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Tunepane Design Theme Overrides
+ * -----------------------------------------------------------------------------------------------*/
+
+[data-design-theme="tunepane"] .waveform {
+  --waveform-accent-color: var(--accent);
+  --waveform-dot: var(--accent);
+}
+
+[data-design-theme="tunepane"]:is(.dark, [data-theme="dark"]) .waveform {
+  --waveform-played: var(--accent);
+  --waveform-unplayed: rgba(255, 255, 255, 0.48);
+  --waveform-hover-left: #ffffff;
+  --waveform-played-reflection: color-mix(in oklab, var(--accent) 45%, transparent);
+  --waveform-unplayed-reflection: rgba(255, 255, 255, 0.18);
+  --waveform-hover-left-reflection: rgba(255, 255, 255, 0.38);
+  --waveform-window-played: var(--accent);
+  --waveform-window-unplayed: #ffffff;
+  --waveform-window-played-reflection: color-mix(in oklab, var(--accent) 45%, transparent);
+  --waveform-window-unplayed-reflection: rgba(255, 255, 255, 0.38);
+  --waveform-played-dim: color-mix(in oklab, var(--accent) 40%, transparent);
+  --waveform-played-dim-reflection: color-mix(in oklab, var(--accent) 18%, transparent);
+  --waveform-baseline: rgba(255, 255, 255, 0.15);
+  --waveform-dot: var(--accent);
+}
+
+[data-design-theme="tunepane"] .waveform__loading-indicator,
+[data-design-theme="tunepane"] .waveform__empty-pill {
+  background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+
+[data-design-theme="tunepane"] .waveform__region-frame {
+  border-radius: 0.75rem;
+}
+
+[data-design-theme="tunepane"] .waveform__region-handle[data-mode="range"] {
+  border-radius: 0.2rem;
+}

@@ -17,8 +17,8 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
       <DocsTitle>Icon</DocsTitle>
       <DocsDescription>
         {lang === "cn"
-          ? "Tunepane 主题专属图标集合，支持通过 className 与 fill 自定义。"
-          : "Brand and status icons crafted for the Tunepane theme, customizable via className and fill."}
+          ? "Tunepane 主题专属图标集合，支持通过 size（xs 至 2xl）、className、color 与 fill 自定义。"
+          : "Brand and status icons crafted for the Tunepane theme, customizable via size (xs–2xl), className, color, and fill."}
       </DocsDescription>
       <Preview />
     </DocsPage>

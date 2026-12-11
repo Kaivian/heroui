@@ -74,6 +74,8 @@
     "---Media---",
     "(media)/avatar",
     "(media)/avatar-group",
+    "(media)/banner",
+    "(media)/image-crop",
     "---Pickers---",
     "(pickers)/autocomplete",
     "(pickers)/combo-box",

@@ -11,8 +11,9 @@ export const metadata = {title: "Navigation bar · Tunepane"};
 
 export default async function Page({params}: {params: Promise<{lang: string}>}) {
   const {lang} = await params;
-  const [code, mobileCode] = await Promise.all([
+  const [code, inboxCode, mobileCode] = await Promise.all([
     readFile(join(process.cwd(), "src/demos/tunepane/TunePaneNavigationBar.tsx"), "utf8"),
+    readFile(join(process.cwd(), "src/demos/tunepane/TunePaneInboxPanels.tsx"), "utf8"),
     readFile(join(process.cwd(), "src/demos/tunepane/TunePaneMobileNavigation.tsx"), "utf8"),
   ]);
 
@@ -47,6 +48,7 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
         </div>
         <CollapsibleCode code={code} title="TunePaneNavigationBar.tsx" />
         <CollapsibleCode code={mobileCode} title="TunePaneMobileNavigation.tsx" />
+        <CollapsibleCode code={inboxCode} title="TunePaneInboxPanels.tsx" />
       </section>
     </DocsPage>
   );

@@ -337,6 +337,34 @@ export const demos: Record<string, DemoItem> = {
     loader: () => import("./avatar-group/count").then((m) => m.Count),
     file: "cn/avatar-group/count.tsx",
   },
+
+  // Banner Demo
+  "banner-default": {
+    loader: () => import("./banner/default").then((m) => m.Default),
+    file: "cn/banner/default.tsx",
+  },
+  "banner-with-image": {
+    loader: () => import("./banner/with-image").then((m) => m.WithImage),
+    file: "cn/banner/with-image.tsx",
+  },
+  "banner-dominant-gradient": {
+    loader: () => import("./banner/dominant-gradient").then((m) => m.DominantGradient),
+    file: "cn/banner/dominant-gradient.tsx",
+  },
+  "banner-sizes": {
+    loader: () => import("./banner/sizes").then((m) => m.Sizes),
+    file: "cn/banner/sizes.tsx",
+  },
+
+  // ImageCrop Demo
+  "image-crop-avatar": {
+    loader: () => import("./image-crop/avatar").then((m) => m.Avatar),
+    file: "cn/image-crop/avatar.tsx",
+  },
+  "image-crop-banner": {
+    loader: () => import("./image-crop/banner").then((m) => m.Banner),
+    file: "cn/image-crop/banner.tsx",
+  },
   "avatar-group-sizes": {
     loader: () => import("./avatar-group/sizes").then((m) => m.Sizes),
     file: "cn/avatar-group/sizes.tsx",
@@ -2995,6 +3023,40 @@ export const demos: Record<string, DemoItem> = {
   "code-block-custom-theme": {
     loader: () => import("./code-block/custom-theme").then((m) => m.CustomTheme),
     file: "cn/code-block/custom-theme.tsx",
+  },
+
+  // Waveform Demo
+  "waveform-default": {
+    loader: () => import("./waveform/default").then((m) => m.Default),
+    file: "cn/waveform/default.tsx",
+  },
+  "waveform-loading": {
+    loader: () => import("./waveform/loading").then((m) => m.Loading),
+    file: "cn/waveform/loading.tsx",
+  },
+  "waveform-variants": {
+    loader: () => import("./waveform/variants").then((m) => m.Variants),
+    file: "cn/waveform/variants.tsx",
+  },
+  "waveform-preview": {
+    loader: () => import("./waveform/preview").then((m) => m.Preview),
+    file: "cn/waveform/preview.tsx",
+  },
+  "waveform-region": {
+    loader: () => import("./waveform/region").then((m) => m.Region),
+    file: "cn/waveform/region.tsx",
+  },
+  "waveform-phases": {
+    loader: () => import("./waveform/phases").then((m) => m.Phases),
+    file: "cn/waveform/phases.tsx",
+  },
+  "waveform-markers": {
+    loader: () => import("./waveform/markers").then((m) => m.Markers),
+    file: "cn/waveform/markers.tsx",
+  },
+  "waveform-sizes": {
+    loader: () => import("./waveform/sizes").then((m) => m.Sizes),
+    file: "cn/waveform/sizes.tsx",
   },
 
   // Release Demos

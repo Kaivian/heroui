@@ -1,148 +1,116 @@
 "use client";
 
-import type {ReactNode} from "react";
+import type {
+  TunePaneMenuGroup,
+  TunePaneMenuItem,
+  TunePaneMobileTab,
+  TunePaneMobileTabItem,
+  TunePaneNowPlaying,
+  TunePaneUser,
+} from "./shared/navigation-data";
+import type {Key, ReactNode} from "react";
 
 import {
-  Avatar,
   Badge,
   Button,
   Drawer,
   Label,
   ListBox,
-  LoadingButton,
   ProgressBar,
   SearchField,
   Separator,
-  TArtistStudio,
-  TBenefits,
-  TDistribute,
-  TLikes,
-  TProfile,
-  TTracks,
-  TWhoToFollow,
   TunepaneCredit,
-  TunepanePro,
+  TunepaneLogo,
 } from "@heroui/react";
-import {
-  Bell,
-  ChartNoAxesColumn,
-  Droplet,
-  Ellipsis,
-  House,
-  Library,
-  LogIn,
-  Mail,
-  Music,
-  Pause,
-  Play,
-  Plus,
-  Search,
-  Upload,
-  Wrench,
-} from "lucide-react";
-import {motion, useReducedMotion} from "motion/react";
-import {Fragment, memo, useCallback, useMemo, useState} from "react";
+import {Bell, Ellipsis, Mail, Pause, Play, Plus, Upload, Wrench} from "lucide-react";
+import {Fragment, useCallback, useEffect, useMemo, useState} from "react";
 
+import {
+  DEFAULT_ACCOUNT_ITEMS,
+  DEFAULT_MOBILE_TABS,
+  DEFAULT_MORE_GROUPS,
+  DEFAULT_TUNEPANE_USER,
+  DEFAULT_UTILS_ITEMS,
+} from "./shared/navigation-data";
+import {
+  AccountHeader,
+  SignInAction,
+  TunePaneUserAvatar,
+  useSignInReveal,
+} from "./shared/primitives";
 import {TunePaneMessagesPanel, TunePaneNotificationsPanel} from "./TunePaneInboxPanels";
 
-export type TunePaneMobileTab = "Home" | "Chart" | "Search" | "Library";
+export type {
+  TunePaneMenuGroup,
+  TunePaneMenuItem,
+  TunePaneMobileTab,
+  TunePaneMobileTabItem,
+  TunePaneNowPlaying,
+  TunePaneUser,
+} from "./shared/navigation-data";
 
-type SheetId = "notifications" | "messages" | "account" | "utils" | "more";
+type SheetId = "account" | "messages" | "more" | "notifications" | "utils";
 
-type NavigationUser = {
-  name: string;
-  slug: string;
-  avatarUrl?: string;
-  credits?: number;
+const SHEET_TITLES: Record<SheetId, string> = {
+  account: "Account",
+  messages: "Messages",
+  more: "More",
+  notifications: "Notifications",
+  utils: "Utils",
 };
 
 export interface TunePaneMobileNavigationProps {
-  signedIn?: boolean;
-  signingIn?: boolean;
-  onSignIn?: () => void;
-  user?: NavigationUser;
+  accountItems?: readonly TunePaneMenuItem[];
+  children?: (tab: TunePaneMobileTab) => ReactNode;
+  logo?: ReactNode;
+  messages?: ReactNode;
+  mockData?: boolean;
+  moreGroups?: readonly TunePaneMenuGroup[];
+  notifications?: ReactNode;
+  nowPlaying?: TunePaneNowPlaying;
   onAction?: (item: string) => void;
   onSearch?: (query: string) => void;
-  mockData?: boolean;
-  unreadNotifications?: number;
-  unreadMessages?: number;
-  notifications?: ReactNode;
-  messages?: ReactNode;
-  nowPlaying?: {
-    title: string;
-    artist: string;
-    artworkUrl: string;
-    progress: number;
-  };
-  children?: (tab: TunePaneMobileTab) => ReactNode;
+  onSignIn?: () => void;
   portalContainer?: Element | null;
+  signedIn?: boolean;
+  signingIn?: boolean;
+  tabs?: readonly TunePaneMobileTabItem[];
+  unreadMessages?: number;
+  unreadNotifications?: number;
+  user?: TunePaneUser;
+  utilsItems?: readonly TunePaneMenuItem[];
 }
-
-const accountItems = [
-  {icon: TProfile, label: "Profile"},
-  {icon: TArtistStudio, label: "Artist Studio"},
-  {icon: TLikes, label: "Likes"},
-  {icon: TWhoToFollow, label: "Who to follow"},
-  {icon: TunepanePro, label: "Try Tunepane Pro"},
-  {icon: TBenefits, label: "Benefits"},
-  {icon: TTracks, label: "Tracks"},
-  {icon: TDistribute, label: "Distribute"},
-] as const;
-
-const utilsItems = [
-  {icon: Droplet, label: "Watermark"},
-  {icon: Music, label: "Chord Analysis"},
-] as const;
-
-const moreGroups = [
-  ["About us", "Legal", "Copyright"],
-  ["Mobile apps", "Artist Membership", "Newsroom", "Jobs", "Developers", "Tunepane Store"],
-  ["Support", "Keyboard shortcuts"],
-  ["Subscription", "Settings", "Sign out"],
-] as const;
-
-const primaryTabs: {icon: typeof House; id: TunePaneMobileTab; label: string}[] = [
-  {icon: House, id: "Home", label: "Home"},
-  {icon: ChartNoAxesColumn, id: "Chart", label: "Chart"},
-  {icon: Search, id: "Search", label: "Search"},
-  {icon: Library, id: "Library", label: "Library"},
-];
-
-const mobileGhostButtonClassName =
-  "touch-manipulation bg-transparent [transform:translate3d(0,0,0)_scale(1)] [backface-visibility:hidden] will-change-auto transition-[transform,opacity] duration-200 ease-out hover:bg-transparent active:opacity-70 active:bg-transparent active:duration-75 active:will-change-auto active:[transform:translate3d(0,0,0)_scale(0.92)] data-[hovered=true]:bg-transparent data-[pressed=true]:opacity-70 data-[pressed=true]:bg-transparent data-[pressed=true]:duration-75 data-[pressed=true]:will-change-auto data-[pressed=true]:[transform:translate3d(0,0,0)_scale(0.92)] motion-reduce:transition-none";
-
-const mobileNavButtonClassName =
-  "h-14 flex-1 touch-manipulation flex-col gap-0.5 rounded-none bg-transparent px-0 text-[11px] font-medium [transform:translate3d(0,0,0)_scale(1)] [backface-visibility:hidden] will-change-auto transition-[transform,opacity,color] duration-200 ease-out hover:bg-transparent active:opacity-75 active:bg-transparent active:duration-75 active:will-change-auto active:[transform:translate3d(0,0,0)_scale(0.92)] data-[hovered=true]:bg-transparent data-[pressed=true]:opacity-75 data-[pressed=true]:bg-transparent data-[pressed=true]:duration-75 data-[pressed=true]:will-change-auto data-[pressed=true]:[transform:translate3d(0,0,0)_scale(0.92)] motion-reduce:transition-none md:h-14";
-
-const mobileSheetItemClassName =
-  "origin-left touch-manipulation gap-3 bg-transparent py-2 [transform:scale(1)] transition-[transform,opacity] duration-200 ease-out hover:bg-transparent active:opacity-55 active:bg-transparent active:duration-75 active:[transform:scale(0.985)] data-[hovered=true]:bg-transparent data-[pressed=true]:opacity-55 data-[pressed=true]:bg-transparent data-[pressed=true]:duration-75 data-[pressed=true]:[transform:scale(0.985)] motion-reduce:transition-none";
-
-const DEFAULT_USER: NavigationUser = {
-  avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-  name: "Jane Doe",
-  slug: "janedoe",
-};
 
 function formatUnreadCount(count: number) {
   return count > 9 ? "9+" : count;
 }
 
-const UserAvatar = memo(function UserAvatar({
-  className = "rounded-full",
-  user,
+function BadgedIconButton({
+  count,
+  icon,
+  label,
+  onPress,
 }: {
-  className?: string;
-  user: NavigationUser;
+  count: number;
+  icon: ReactNode;
+  label: string;
+  onPress: () => void;
 }) {
   return (
-    <Avatar className={className} size="sm">
-      {!!user.avatarUrl && <Avatar.Image alt="" src={user.avatarUrl} />}
-      <Avatar.Fallback>{user.name.trim().charAt(0)}</Avatar.Fallback>
-    </Avatar>
+    <Badge.Anchor>
+      <Button isIconOnly aria-label={label} variant="ghost" onPress={onPress}>
+        {icon}
+      </Button>
+      {count > 0 ? (
+        <Badge className="pointer-events-none" color="danger" size="sm">
+          {formatUnreadCount(count)}
+        </Badge>
+      ) : null}
+    </Badge.Anchor>
   );
-});
+}
 
-const BottomSheet = memo(function BottomSheet({
+function BottomSheet({
   children,
   headerAction,
   isOpen,
@@ -180,12 +148,59 @@ const BottomSheet = memo(function BottomSheet({
       </Drawer.Content>
     </Drawer.Backdrop>
   );
-});
+}
+
+function MobileMiniPlayer({
+  isPlaying,
+  nowPlaying,
+  onTogglePlayback,
+}: {
+  isPlaying: boolean;
+  nowPlaying: TunePaneNowPlaying;
+  onTogglePlayback: () => void;
+}) {
+  return (
+    <div className="shrink-0 border-t border-separator bg-surface">
+      <ProgressBar
+        aria-label="Playback progress"
+        className="w-full gap-0"
+        value={nowPlaying.progress}
+      >
+        <ProgressBar.Track className="h-0.5 rounded-none">
+          <ProgressBar.Fill className="rounded-none" />
+        </ProgressBar.Track>
+      </ProgressBar>
+      <div className="flex items-center gap-3 px-3 py-2">
+        <img
+          alt=""
+          className="size-10 shrink-0 rounded-md object-cover"
+          decoding="async"
+          src={nowPlaying.artworkUrl}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-foreground">{nowPlaying.title}</p>
+          <p className="truncate text-xs text-muted">{nowPlaying.artist}</p>
+        </div>
+        <Button
+          isIconOnly
+          aria-label={isPlaying ? "Pause" : "Play"}
+          variant="ghost"
+          onPress={onTogglePlayback}
+        >
+          {isPlaying ? <Pause /> : <Play />}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function TunePaneMobileNavigation({
+  accountItems = DEFAULT_ACCOUNT_ITEMS,
   children,
+  logo,
   messages,
   mockData = true,
+  moreGroups = DEFAULT_MORE_GROUPS,
   notifications,
   nowPlaying,
   onAction,
@@ -194,24 +209,33 @@ export function TunePaneMobileNavigation({
   portalContainer,
   signedIn = true,
   signingIn = false,
+  tabs = DEFAULT_MOBILE_TABS,
   unreadMessages = mockData ? 2 : 0,
   unreadNotifications = mockData ? 6 : 0,
-  user = DEFAULT_USER,
+  user = DEFAULT_TUNEPANE_USER,
+  utilsItems = DEFAULT_UTILS_ITEMS,
 }: TunePaneMobileNavigationProps = {}) {
-  const [active, setActive] = useState<TunePaneMobileTab>("Home");
-  const [openSheet, setOpenSheet] = useState<SheetId | null>(null);
+  const [active, setActive] = useState<TunePaneMobileTab>(() => tabs[0]?.id ?? "Home");
+  const [activeSheet, setActiveSheet] = useState<SheetId | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
-  const reduceMotion = useReducedMotion();
+  const {revealAccount, showAccount} = useSignInReveal(signedIn);
 
-  const [accountVisible, setAccountVisible] = useState(signedIn);
-  const [fading, setFading] = useState(false);
-  const finishStroke = useCallback(() => setFading(true), []);
+  useEffect(() => {
+    if (!signedIn && activeSheet === "account") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsSheetOpen(false);
+    }
+  }, [activeSheet, signedIn]);
 
-  if (!signedIn && (accountVisible || fading || openSheet === "account")) {
-    setAccountVisible(false);
-    setFading(false);
-    if (openSheet === "account") setOpenSheet(null);
-  }
+  const openSheet = useCallback((sheet: SheetId) => {
+    setActiveSheet(sheet);
+    setIsSheetOpen(true);
+  }, []);
+
+  const closeSheet = useCallback(() => {
+    setIsSheetOpen(false);
+  }, []);
 
   const selectTab = useCallback(
     (tab: TunePaneMobileTab) => {
@@ -229,11 +253,11 @@ export function TunePaneMobileNavigation({
   }, [isPlaying, onAction]);
 
   const handleSheetAction = useCallback(
-    (key: React.Key) => {
-      setOpenSheet(null);
+    (key: Key) => {
+      closeSheet();
       onAction?.(String(key));
     },
-    [onAction],
+    [closeSheet, onAction],
   );
 
   const handleSearchSubmit = useCallback(
@@ -245,280 +269,209 @@ export function TunePaneMobileNavigation({
     [onSearch],
   );
 
-  const handleNotificationsOpenChange = useCallback(
-    (open: boolean) => setOpenSheet(open ? "notifications" : null),
-    [],
-  );
-  const handleMessagesOpenChange = useCallback(
-    (open: boolean) => setOpenSheet(open ? "messages" : null),
-    [],
-  );
-  const handleAccountOpenChange = useCallback(
-    (open: boolean) => setOpenSheet(open ? "account" : null),
-    [],
-  );
-  const handleUtilsOpenChange = useCallback(
-    (open: boolean) => setOpenSheet(open ? "utils" : null),
-    [],
-  );
-  const handleMoreOpenChange = useCallback(
-    (open: boolean) => setOpenSheet(open ? "more" : null),
-    [],
-  );
-
   const visibleMoreGroups = useMemo(
     () =>
       moreGroups
         .map((group) => (signedIn ? group : group.filter((label) => label !== "Sign out")))
         .filter((group) => group.length > 0),
-    [signedIn],
+    [moreGroups, signedIn],
   );
 
-  const notificationsSheetBody = useMemo(
-    () =>
-      notifications !== undefined ? (
-        <div className="text-sm text-muted">{notifications}</div>
-      ) : (
-        <TunePaneNotificationsPanel
-          embedded
-          mockData={mockData}
-          onAction={(action) => {
-            setOpenSheet(null);
-            onAction?.(action);
-          }}
-        />
-      ),
-    [mockData, notifications, onAction],
-  );
+  const creditsLabel = `${user.credits ?? 0} Credits`;
 
-  const messagesSheetBody = useMemo(
-    () =>
-      messages !== undefined ? (
-        <div className="text-sm text-muted">{messages}</div>
-      ) : (
-        <TunePaneMessagesPanel
-          embedded
-          mockData={mockData}
-          onAction={(action) => {
-            setOpenSheet(null);
-            onAction?.(action);
-          }}
-        />
-      ),
-    [messages, mockData, onAction],
-  );
-
-  const accountSheetBody = useMemo(
-    () => (
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <UserAvatar user={user} />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-sm font-semibold text-foreground">{user.name}</span>
-            <span className="truncate text-xs text-muted">@{user.slug}</span>
-          </div>
-        </div>
-
-        <ListBox
-          aria-label="Account menu"
-          className="w-full p-0"
-          selectionMode="none"
-          onAction={handleSheetAction}
-        >
-          <ListBox.Section>
-            <ListBox.Item
-              className={mobileSheetItemClassName}
-              id={`${user.credits ?? 0} Credits`}
-              textValue={`${user.credits ?? 0} Credits`}
+  const renderSheetBody = () => {
+    switch (activeSheet) {
+      case "notifications":
+        return notifications !== undefined ? (
+          <div className="text-sm text-muted">{notifications}</div>
+        ) : (
+          <TunePaneNotificationsPanel
+            embedded
+            mockData={mockData}
+            onAction={(action) => {
+              closeSheet();
+              onAction?.(action);
+            }}
+          />
+        );
+      case "messages":
+        return messages !== undefined ? (
+          <div className="text-sm text-muted">{messages}</div>
+        ) : (
+          <TunePaneMessagesPanel
+            embedded
+            mockData={mockData}
+            onAction={(action) => {
+              closeSheet();
+              onAction?.(action);
+            }}
+          />
+        );
+      case "account":
+        return (
+          <div className="flex flex-col gap-3">
+            <AccountHeader className="gap-3 px-2 py-2" user={user} />
+            <ListBox
+              aria-label="Account menu"
+              className="w-full p-0"
+              selectionMode="none"
+              onAction={handleSheetAction}
             >
-              <TunepaneCredit className="size-5 shrink-0 text-foreground" />
-              <Label>{`${user.credits ?? 0} Credits`}</Label>
-              <Plus aria-hidden="true" className="ms-auto size-4 shrink-0 text-accent" />
-            </ListBox.Item>
-          </ListBox.Section>
+              <ListBox.Section>
+                <ListBox.Item className="gap-3 py-2" id={creditsLabel} textValue={creditsLabel}>
+                  <TunepaneCredit className="size-5 shrink-0 text-foreground" />
+                  <Label>{creditsLabel}</Label>
+                  <Plus aria-hidden="true" className="ms-auto size-4 shrink-0 text-accent" />
+                </ListBox.Item>
+              </ListBox.Section>
+              <Separator variant="secondary" />
+              <ListBox.Section>
+                {accountItems.map(({icon: ItemIcon, id, label}) => {
+                  const itemId = id ?? label;
 
-          <Separator variant="secondary" />
-
-          <ListBox.Section>
-            {accountItems.map(({icon: ItemIcon, label}) => (
-              <ListBox.Item
-                key={label}
-                className={mobileSheetItemClassName}
-                id={label}
-                textValue={label}
-              >
-                <ItemIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
-                <Label>{label}</Label>
-              </ListBox.Item>
-            ))}
-          </ListBox.Section>
-        </ListBox>
-      </div>
-    ),
-    [handleSheetAction, user],
-  );
-
-  const utilsSheetBody = useMemo(
-    () => (
-      <ListBox
-        aria-label="Utils"
-        className="w-full p-0"
-        selectionMode="none"
-        onAction={handleSheetAction}
-      >
-        {utilsItems.map(({icon: ItemIcon, label}) => (
-          <ListBox.Item
-            key={label}
-            className={mobileSheetItemClassName}
-            id={label}
-            textValue={label}
+                  return (
+                    <ListBox.Item key={itemId} className="gap-3 py-2" id={itemId} textValue={label}>
+                      {ItemIcon ? (
+                        <ItemIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                      ) : null}
+                      <Label>{label}</Label>
+                    </ListBox.Item>
+                  );
+                })}
+              </ListBox.Section>
+            </ListBox>
+          </div>
+        );
+      case "utils":
+        return (
+          <ListBox
+            aria-label="Utils"
+            className="w-full p-0"
+            selectionMode="none"
+            onAction={handleSheetAction}
           >
-            <ItemIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
-            <Label>{label}</Label>
-          </ListBox.Item>
-        ))}
-      </ListBox>
-    ),
-    [handleSheetAction],
-  );
+            {utilsItems.map(({icon: ItemIcon, id, label}) => {
+              const itemId = id ?? label;
 
-  const moreSheetBody = useMemo(
-    () => (
-      <ListBox
-        aria-label="More options"
-        className="w-full p-0"
-        selectionMode="none"
-        onAction={handleSheetAction}
-      >
-        {visibleMoreGroups.map((group, index) => (
-          <Fragment key={group[0]}>
-            {index > 0 ? <Separator variant="secondary" /> : null}
-            <ListBox.Section>
-              {group.map((label) => (
-                <ListBox.Item
-                  key={label}
-                  className={mobileSheetItemClassName}
-                  id={label}
-                  textValue={label}
-                  variant={label === "Sign out" ? "danger" : "default"}
-                >
+              return (
+                <ListBox.Item key={itemId} className="gap-3 py-2" id={itemId} textValue={label}>
+                  {ItemIcon ? (
+                    <ItemIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                  ) : null}
                   <Label>{label}</Label>
                 </ListBox.Item>
-              ))}
-            </ListBox.Section>
-          </Fragment>
-        ))}
-      </ListBox>
-    ),
-    [handleSheetAction, visibleMoreGroups],
-  );
+              );
+            })}
+          </ListBox>
+        );
+      case "more":
+        return (
+          <ListBox
+            aria-label="More options"
+            className="w-full p-0"
+            selectionMode="none"
+            onAction={handleSheetAction}
+          >
+            {visibleMoreGroups.map((group, index) => (
+              <Fragment key={group[0] ?? index}>
+                {index > 0 ? <Separator variant="secondary" /> : null}
+                <ListBox.Section>
+                  {group.map((label) => (
+                    <ListBox.Item
+                      key={label}
+                      className="gap-3 py-2"
+                      id={label}
+                      textValue={label}
+                      variant={label === "Sign out" ? "danger" : "default"}
+                    >
+                      <Label>{label}</Label>
+                    </ListBox.Item>
+                  ))}
+                </ListBox.Section>
+              </Fragment>
+            ))}
+          </ListBox>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const sheetHeaderAction =
+    activeSheet === "notifications" && notifications === undefined ? (
+      <Button
+        size="sm"
+        variant="ghost"
+        onPress={() => {
+          closeSheet();
+          onAction?.("Notification settings");
+        }}
+      >
+        Settings
+      </Button>
+    ) : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-separator bg-surface px-3">
-        {signedIn && accountVisible ? (
+        {showAccount ? (
           <Button
             isIconOnly
             aria-label="Account"
-            className={`rounded-full ${mobileGhostButtonClassName}`}
+            className="rounded-full"
             variant="ghost"
-            onPress={() => setOpenSheet("account")}
+            onPress={() => openSheet("account")}
           >
-            <UserAvatar user={user} />
+            <TunePaneUserAvatar user={user} />
           </Button>
         ) : (
-          <Button
-            isIconOnly
+          <button
             aria-label="Tunepane home"
-            className={mobileGhostButtonClassName}
-            variant="ghost"
-            onPress={() => selectTab("Home")}
+            className="inline-flex shrink-0 cursor-pointer items-center rounded-sm p-1 text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+            type="button"
+            onClick={() => selectTab(tabs[0]?.id ?? "Home")}
           >
-            <svg aria-hidden="true" className="h-8! w-auto!" viewBox="0 -8 97 123">
-              <path
-                className="fill-[#303437] dark:fill-[#f0f2f3]"
-                d="M12 13 57 0C64-2 70 3 70 10v12L39 31c-7 2-10 6-10 13v42l-14 4C7 92 0 87 0 79V29c0-8 4-13 12-16Z"
-              />
-              <path
-                d="m70 22 12-4c8-2 15 3 15 11v49c0 8-4 13-12 16l-43 13c-7 2-13-3-13-10V86l31-9c7-2 10-6 10-13Z"
-                fill="#73d1ea"
-              />
-            </svg>
-          </Button>
+            {logo ?? <TunepaneLogo className="h-8" />}
+          </button>
         )}
 
         <div className="flex items-center gap-1">
-          {signedIn && accountVisible ? (
+          {showAccount ? (
             <>
               <Button
                 isIconOnly
                 aria-label="Upload"
-                className={mobileGhostButtonClassName}
                 variant="ghost"
                 onPress={() => onAction?.("Upload")}
               >
                 <Upload />
               </Button>
-              <Badge.Anchor>
-                <Button
-                  isIconOnly
-                  aria-label="Notifications"
-                  className={mobileGhostButtonClassName}
-                  variant="ghost"
-                  onPress={() => setOpenSheet("notifications")}
-                >
-                  <Bell />
-                </Button>
-                {unreadNotifications > 0 && (
-                  <Badge className="pointer-events-none" color="danger" size="sm">
-                    {formatUnreadCount(unreadNotifications)}
-                  </Badge>
-                )}
-              </Badge.Anchor>
-              <Badge.Anchor>
-                <Button
-                  isIconOnly
-                  aria-label="Messages"
-                  className={mobileGhostButtonClassName}
-                  variant="ghost"
-                  onPress={() => setOpenSheet("messages")}
-                >
-                  <Mail />
-                </Button>
-                {unreadMessages > 0 && (
-                  <Badge className="pointer-events-none" color="danger" size="sm">
-                    {formatUnreadCount(unreadMessages)}
-                  </Badge>
-                )}
-              </Badge.Anchor>
+              <BadgedIconButton
+                count={unreadNotifications}
+                icon={<Bell />}
+                label="Notifications"
+                onPress={() => openSheet("notifications")}
+              />
+              <BadgedIconButton
+                count={unreadMessages}
+                icon={<Mail />}
+                label="Messages"
+                onPress={() => openSheet("messages")}
+              />
             </>
           ) : (
-            <motion.div
-              animate={{opacity: fading ? 0 : 1}}
-              transition={{duration: reduceMotion ? 0 : 0.22}}
-              onAnimationComplete={() => {
-                if (signedIn && fading) setAccountVisible(true);
-              }}
-            >
-              <LoadingButton
-                aria-label="Sign in"
-                className={!signingIn && !signedIn ? "w-26" : undefined}
-                icon={<LogIn />}
-                indicator="stroke"
-                isPending={signingIn || signedIn}
-                labels={{done: "Signed in", idle: "Sign in", loading: "Signing in"}}
-                state={signedIn ? "done" : signingIn ? "loading" : "idle"}
-                onDoneAnimationComplete={finishStroke}
-                onPress={onSignIn}
-              />
-            </motion.div>
+            <SignInAction
+              signedIn={signedIn}
+              signingIn={signingIn}
+              onComplete={revealAccount}
+              onSignIn={onSignIn}
+            />
           )}
           <Button
             isIconOnly
             aria-label="More options"
-            className={mobileGhostButtonClassName}
             variant="ghost"
-            onPress={() => setOpenSheet("more")}
+            onPress={() => openSheet("more")}
           >
             <Ellipsis />
           </Button>
@@ -526,7 +479,7 @@ export function TunePaneMobileNavigation({
       </header>
 
       <main className="flex-1 scrollbar-none overflow-y-auto overscroll-contain [contain:layout_paint_style] [&::-webkit-scrollbar]:hidden">
-        {active === "Search" && (
+        {active === "Search" ? (
           <div className="sticky top-0 z-10 border-b border-separator bg-background px-3 py-2.5">
             <SearchField
               autoFocus
@@ -545,7 +498,7 @@ export function TunePaneMobileNavigation({
               </SearchField.Group>
             </SearchField>
           </div>
-        )}
+        ) : null}
         {children ? (
           children(active)
         ) : (
@@ -556,139 +509,53 @@ export function TunePaneMobileNavigation({
       </main>
 
       {nowPlaying ? (
-        <div className="shrink-0 border-t border-separator bg-surface">
-          <ProgressBar
-            aria-label="Playback progress"
-            className="w-full gap-0"
-            value={nowPlaying.progress}
-          >
-            <ProgressBar.Track className="h-0.5 rounded-none">
-              <ProgressBar.Fill className="rounded-none" />
-            </ProgressBar.Track>
-          </ProgressBar>
-          <div className="flex items-center gap-3 px-3 py-2">
-            <img
-              alt=""
-              className="size-10 shrink-0 rounded-md object-cover"
-              decoding="async"
-              src={nowPlaying.artworkUrl}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">{nowPlaying.title}</p>
-              <p className="truncate text-xs text-muted">{nowPlaying.artist}</p>
-            </div>
-            <Button
-              isIconOnly
-              aria-label={isPlaying ? "Pause" : "Play"}
-              className={mobileGhostButtonClassName}
-              variant="ghost"
-              onPress={togglePlayback}
-            >
-              {isPlaying ? <Pause /> : <Play />}
-            </Button>
-          </div>
-        </div>
+        <MobileMiniPlayer
+          isPlaying={isPlaying}
+          nowPlaying={nowPlaying}
+          onTogglePlayback={togglePlayback}
+        />
       ) : null}
 
       <nav
         aria-label="Primary"
         className="flex shrink-0 items-stretch border-t border-separator bg-surface px-1 pb-[max(var(--safe-bottom,0px),env(safe-area-inset-bottom))]"
       >
-        {primaryTabs.map(({icon: Icon, id, label}) => {
+        {tabs.map(({icon: Icon, id, label}) => {
           const isActive = active === id;
 
           return (
             <Button
               key={id}
               aria-current={isActive ? "page" : undefined}
-              className={`${mobileNavButtonClassName} ${isActive ? "text-foreground" : "text-muted"}`}
+              className={`h-14 flex-1 flex-col gap-0.5 rounded-none px-0 text-[11px] ${isActive ? "text-foreground" : "text-muted"}`}
               variant="ghost"
               onPress={() => selectTab(id)}
             >
-              <span className="relative flex h-8 w-14 items-center justify-center">
-                <Icon
-                  aria-hidden="true"
-                  className="relative z-10 mx-0 my-0 size-6 sm:my-0 sm:size-6"
-                />
-              </span>
+              <Icon aria-hidden="true" className="size-6" />
               <span className="leading-none">{label}</span>
             </Button>
           );
         })}
 
         <Button
-          aria-expanded={openSheet === "utils"}
-          className={`${mobileNavButtonClassName} ${openSheet === "utils" ? "text-foreground" : "text-muted"}`}
+          aria-expanded={!!isSheetOpen && activeSheet === "utils"}
+          className={`h-14 flex-1 flex-col gap-0.5 rounded-none px-0 text-[11px] ${isSheetOpen && activeSheet === "utils" ? "text-foreground" : "text-muted"}`}
           variant="ghost"
-          onPress={() => setOpenSheet("utils")}
+          onPress={() => openSheet("utils")}
         >
-          <span className="relative flex h-8 w-14 items-center justify-center">
-            <Wrench
-              aria-hidden="true"
-              className="relative z-10 mx-0 my-0 size-6 sm:my-0 sm:size-6"
-            />
-          </span>
+          <Wrench aria-hidden="true" className="size-6" />
           <span className="leading-none">Utils</span>
         </Button>
       </nav>
 
       <BottomSheet
-        isOpen={openSheet === "notifications"}
+        headerAction={sheetHeaderAction}
+        isOpen={!!isSheetOpen && !(!signedIn && activeSheet === "account")}
         portalContainer={portalContainer}
-        title="Notifications"
-        headerAction={
-          notifications === undefined ? (
-            <button
-              className="cursor-pointer rounded-[0.2rem] px-1.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-secondary/70 hover:text-(--focus) focus-visible:outline-2 focus-visible:outline-focus"
-              type="button"
-              onClick={() => {
-                setOpenSheet(null);
-                onAction?.("Notification settings");
-              }}
-            >
-              Settings
-            </button>
-          ) : null
-        }
-        onOpenChange={handleNotificationsOpenChange}
+        title={activeSheet ? SHEET_TITLES[activeSheet] : ""}
+        onOpenChange={setIsSheetOpen}
       >
-        {openSheet === "notifications" ? notificationsSheetBody : null}
-      </BottomSheet>
-
-      <BottomSheet
-        isOpen={openSheet === "messages"}
-        portalContainer={portalContainer}
-        title="Messages"
-        onOpenChange={handleMessagesOpenChange}
-      >
-        {openSheet === "messages" ? messagesSheetBody : null}
-      </BottomSheet>
-
-      <BottomSheet
-        isOpen={openSheet === "account"}
-        portalContainer={portalContainer}
-        title="Account"
-        onOpenChange={handleAccountOpenChange}
-      >
-        {accountSheetBody}
-      </BottomSheet>
-
-      <BottomSheet
-        isOpen={openSheet === "utils"}
-        portalContainer={portalContainer}
-        title="Utils"
-        onOpenChange={handleUtilsOpenChange}
-      >
-        {utilsSheetBody}
-      </BottomSheet>
-
-      <BottomSheet
-        isOpen={openSheet === "more"}
-        portalContainer={portalContainer}
-        title="More"
-        onOpenChange={handleMoreOpenChange}
-      >
-        {moreSheetBody}
+        {renderSheetBody()}
       </BottomSheet>
     </div>
   );

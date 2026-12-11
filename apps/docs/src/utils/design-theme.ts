@@ -25,12 +25,14 @@ const TUNEPANE_DOCS_PATHS = new Set<string>([
   "/docs/react/components/typography",
   "/docs/react/components/code-block",
   "/docs/react/components/separator",
+  "/docs/react/components/waveform",
   "/docs/react/layout/navigation-bar",
   "/docs/react/icon/icon",
   "/docs/react/icon/3d-icon",
 ]);
 
 const TUNEPANE_ONLY_DOCS_PATHS = new Set<string>([
+  "/docs/react/components/waveform",
   "/docs/react/layout/navigation-bar",
   "/docs/react/icon/icon",
   "/docs/react/icon/3d-icon",

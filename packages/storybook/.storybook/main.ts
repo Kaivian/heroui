@@ -11,17 +11,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const require = createRequire(import.meta.url);
 const reactScanDist = pathJoin(dirname(require.resolve("react-scan/package.json")), "dist");
+const componentStories = "../../react/src/**/*.stories.@(ts|tsx)";
 
 export const getStories = () => {
   const __STORYBOOK_READY_ONLY__ = process.env.STORYBOOK_READY_ONLY === "true";
 
-  if (!__STORYBOOK_READY_ONLY__)
-    return [pathJoin(__dirname, "../../react/src/**/*.stories.@(ts|tsx)")];
+  if (!__STORYBOOK_READY_ONLY__) return [componentStories];
 
-  const readyStories = globSync(
-    pathJoin(__dirname, "../../react/src/**/*.stories.@(ts|tsx)"),
-  ).filter((file: string) => {
-    const content = fsReadFileSync(file, "utf-8");
+  const readyStories = globSync(componentStories, {cwd: __dirname, posix: true}).filter((file) => {
+    const content = fsReadFileSync(pathJoin(__dirname, file), "utf-8");
 
     return /title:\s*["']Components/.test(content);
   });

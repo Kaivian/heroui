@@ -263,3 +263,116 @@
     }
   }
 }
+
+/* Tunepane's compact, near-square studio aesthetic for sliders. */
+[data-design-theme="tunepane"] .slider {
+  [data-slot="label"] {
+    font-weight: 600;
+  }
+
+  .slider__output {
+    font-weight: 600;
+    color: var(--focus);
+  }
+
+  .slider__track {
+    border-radius: 0.2rem;
+    background-color: color-mix(in oklab, var(--foreground) 16%, var(--surface));
+  }
+
+  .slider__fill {
+    background-color: var(--accent);
+  }
+
+  .slider__step {
+    border-radius: 0.0625rem;
+    background-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+
+    &[data-filled="true"] {
+      background-color: color-mix(in oklab, var(--accent-foreground) 45%, transparent);
+    }
+  }
+
+  .slider__mark {
+    font-weight: 500;
+  }
+
+  .slider__thumb {
+    border-radius: 0.2rem;
+    background-color: var(--accent);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+
+    &::after {
+      border-radius: 0.1rem;
+      background-color: var(--accent-foreground);
+      box-shadow: none;
+    }
+
+    @media (hover: hover) {
+      &:not([data-disabled="true"]):is(:hover, [data-hovered="true"]) {
+        box-shadow:
+          0 0 0 3px color-mix(in oklab, var(--accent) 24%, transparent),
+          0 1px 3px rgb(0 0 0 / 0.3);
+      }
+    }
+
+    &[data-dragging="true"] {
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 32%, transparent);
+
+      &::after {
+        @apply scale-[0.88] motion-reduce:scale-100;
+      }
+    }
+
+    &[data-focus-visible="true"] {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &[data-orientation="horizontal"] {
+    .slider__track {
+      height: 0.375rem;
+      margin-block: 0.375rem;
+      border-left-width: 0.5rem;
+      border-right-width: 0.5rem;
+    }
+
+    .slider__marks {
+      margin-inline: 0.5rem;
+    }
+
+    .slider__thumb {
+      width: 1rem;
+      height: 1rem;
+
+      &::after {
+        width: 0.5625rem;
+        height: 0.5625rem;
+      }
+    }
+  }
+
+  &[data-orientation="vertical"] {
+    .slider__track {
+      width: 0.375rem;
+      margin-inline: 0.375rem;
+      border-top-width: 0.5rem;
+      border-bottom-width: 0.5rem;
+    }
+
+    .slider__marks {
+      margin-block: 0.5rem;
+    }
+
+    .slider__thumb {
+      width: 1rem;
+      height: 1rem;
+
+      &::after {
+        width: 0.5625rem;
+        height: 0.5625rem;
+      }
+    }
+  }
+}

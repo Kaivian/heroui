@@ -1,0 +1,77 @@
+---
+title: Image Crop
+description: Modal image cropper with pan, zoom, keyboard navigation, and round or rectangular masks.
+links:
+  source: image-crop/image-crop.tsx
+  styles: image-crop.css
+  storybook: Components/Media/ImageCrop
+---
+
+## Usage
+
+<ComponentPreview name="image-crop-avatar" />
+
+## Anatomy
+
+```tsx
+import {ImageCrop} from "@heroui/react";
+
+export default () => (
+  <ImageCrop
+    aspectRatio={1}
+    isOpen={isOpen}
+    shape="round"
+    src={src}
+    onCropComplete={(result) => {
+      // result.file, result.url, result.area
+    }}
+    onOpenChange={setIsOpen}
+  />
+);
+```
+
+## Examples
+
+### Banner Crop
+
+<ComponentPreview name="image-crop-banner" />
+
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
+### CSS Classes
+
+The Image Crop component uses these CSS classes ([View source styles](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/image-crop.css)):
+
+#### Base Classes [!toc]
+
+- `.image-crop` - Root modal content container
+- `.image-crop__viewport` - Interactive pan and zoom viewport
+- `.image-crop__mask` - Crop mask overlay (`round` or `rect`)
+- `.image-crop__controls` - Zoom slider and reset controls
+
+## API Reference
+
+### ImageCrop
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `isOpen` | `boolean` | - | Whether the crop modal is open |
+| `onOpenChange` | `(isOpen: boolean) => void` | - | Called when the modal open state changes |
+| `src` | `string \| null` | - | Source image URL or data URL |
+| `shape` | `'round' \| 'rect'` | `'round'` | Crop mask shape |
+| `aspectRatio` | `number` | `1` (round) / `16/9` (rect) | Target aspect ratio |
+| `title` | `string` | `'Crop image'` | Modal heading |
+| `fileName` | `string` | `'cropped-image'` | Output file name |
+| `maxWidth` | `number` | - | Maximum output width in pixels |
+| `maxHeight` | `number` | - | Maximum output height in pixels |
+| `minZoom` | `number` | `1` | Minimum zoom factor |
+| `maxZoom` | `number` | `3` | Maximum zoom factor |
+| `saveLabel` | `string` | `'Save'` | Save button label |
+| `cancelLabel` | `string` | `'Cancel'` | Cancel button label |
+| `onCropComplete` | `(result: CropResult) => Promise<void> \| void` | - | Called with the cropped image result |
+
+## Related Components
+
+<RelatedComponents component="image-crop" />

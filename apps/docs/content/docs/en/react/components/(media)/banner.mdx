@@ -1,0 +1,97 @@
+---
+title: Banner
+description: Profile and page header banner with image cover, scrim, hover actions, and dominant-color gradient fallback.
+links:
+  source: banner/banner.tsx
+  styles: banner.css
+  storybook: Components/Media/Banner
+---
+
+## Usage
+
+<ComponentPreview name="banner-default" />
+
+## Anatomy
+
+```tsx
+import {Banner, Button} from "@heroui/react";
+
+export default () => (
+  <Banner hasImage>
+    <Banner.Image showScrim alt="Cover" src="..." />
+    <Banner.Content>{/* Optional overlay content */}</Banner.Content>
+    <Banner.Actions showOnHover>
+      <Button size="sm" variant="secondary">
+        Change Cover
+      </Button>
+    </Banner.Actions>
+  </Banner>
+);
+```
+
+## Examples
+
+### With Image
+
+<ComponentPreview name="banner-with-image" />
+
+### Dominant Gradient
+
+<ComponentPreview name="banner-dominant-gradient" />
+
+### Sizes
+
+<ComponentPreview name="banner-sizes" />
+
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
+### CSS Classes
+
+The Banner component uses these CSS classes ([View source styles](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/banner.css)):
+
+#### Base Classes [!toc]
+
+- `.banner` - Base banner container
+- `.banner__image` - Cover image element
+- `.banner__ambient` - Ambient fallback image when dominant color extraction is unavailable
+- `.banner__scrim` - Gradient scrim overlay above the image
+- `.banner__content` - Foreground content slot
+- `.banner__actions` - Action bar slot
+
+## API Reference
+
+### Banner
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hasImage` | `boolean` | `false` | Whether the banner currently displays an explicit cover image |
+| `dominantColorFrom` | `string \| null` | - | Source URL (e.g. avatar) used to sample a dominant gradient when no cover image is set |
+| `gradientSeed` | `string` | - | Seed string for deterministic fallback gradient generation |
+| `fallbackGradient` | `string` | - | Explicit CSS background/gradient used if dominant color extraction fails |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Banner height preset |
+| `radius` | `'none' \| 'md' \| 'lg'` | `'none'` | Border radius preset |
+
+### Banner.Image
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showScrim` | `boolean` | `false` | Whether to render a scrim overlay above the image |
+
+Also supports native `img` props.
+
+### Banner.Actions
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showOnHover` | `boolean` | `false` | Hides actions until the banner is hovered, focused within, or `isVisible` is true |
+| `isVisible` | `boolean` | `false` | Forces actions to remain visible even when `showOnHover` is enabled |
+
+### Banner.Content
+
+Foreground content container. Supports native `div` props.
+
+## Related Components
+
+<RelatedComponents component="banner" />

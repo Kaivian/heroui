@@ -1,0 +1,236 @@
+---
+title: Waveform
+description: Interactive audio waveform visualizer supporting mirrored reflections, hover highlight splitting, preview clip windows, phase overlays, playback-synced comment markers, and full-width loading states.
+icon: new
+links:
+  source: waveform/waveform.tsx
+  styles: waveform.css
+  storybook: Components/Media/Waveform
+---
+
+## Usage
+
+Use `Waveform` to render DPR-crisp interactive audio waveforms with hover left-to-right brightness contrast, pointer scrubbing, keyboard seeking, brightness dimming when paused, and Tunepane's bottom-to-top surge reveal animation.
+
+<ComponentPreview name="waveform-default" />
+
+## Anatomy
+
+```tsx
+import {Waveform} from "@heroui/react";
+
+export default () => (
+  <Waveform
+    allowCommentPin
+    duration={204}
+    isPlaying={isPlaying}
+    progress={progress}
+    samples={peaks}
+    onCommentTimestampChange={setCommentTime}
+    onSeek={setProgress}
+  >
+    <Waveform.Header>
+      <span>Track Title</span>
+      <span>128 BPM</span>
+    </Waveform.Header>
+    <Waveform.Track>
+      <Waveform.Loading variant="baseline" />
+      <Waveform.Error />
+      <Waveform.Empty />
+      <Waveform.Phases phases={phases} />
+      <Waveform.Region end={90} mode="window" start={60} onChange={handleRegionChange} />
+      <Waveform.Markers>
+        <Waveform.Marker author="Aria" label="Drop!" time={68} />
+      </Waveform.Markers>
+    </Waveform.Track>
+    <Waveform.Time />
+    <Waveform.Controls>{/* Play/Pause, Zoom controls */}</Waveform.Controls>
+  </Waveform>
+);
+```
+
+## Examples
+
+### Loading States
+
+`Waveform` supports `loading`, `empty`, and `error` lifecycle states. Choose between `baseline` (traveling horizon scan beam + 3-bar micro-equalizer pill), `bars` (full-width mirrored harmonic wave ripple), and `shimmer` (per-bar traveling highlight across the full-width waveform silhouette) via `loadingVariant`.
+
+<ComponentPreview name="waveform-loading" />
+
+### Variants
+
+Switch between `mirrored` (67% top wave / 33% reflection), `bars` (symmetrical centered bars), and `preview` (highlight clip window with dimmed exterior curtains).
+
+<ComponentPreview name="waveform-variants" />
+
+### Preview Window
+
+Use `variant="preview"` with `Waveform.Region mode="window"` to dim the outer audio waveform with curtains and keep listeners focused on a draggable fixed-length clip window.
+
+<ComponentPreview name="waveform-preview" />
+
+### Region Selection
+
+Use `Waveform.Region mode="range"` for dual Start/End handles with clamped bounds and keyboard adjustments.
+
+<ComponentPreview name="waveform-region" />
+
+### Track Phases
+
+Render color-coded musical structure regions (Intro, Build-up, Drop, Breakdown, Outro) directly over the waveform track with `Waveform.Phases`.
+
+<ComponentPreview name="waveform-phases" />
+
+### Comment Markers & Interactive Pinning
+
+Pin timestamped comments along the baseline using `Waveform.Markers` and `Waveform.Marker`. During playback, reaching a marker's window automatically reveals its floating comment tooltip and scales up its avatar, dismissing smoothly once playback moves past it. Enable `allowCommentPin` to reveal a `+` pin when hovering near or below the baseline and click to place or reposition your own user avatar pin without seeking playback.
+
+<ComponentPreview name="waveform-markers" />
+
+### Sizes & Custom Geometry
+
+`Waveform` provides `sm`, `md` (default), `lg`, and `hero` height presets, plus custom `width`, `barWidth`, `barGap`, and `barRadius` controls.
+
+<ComponentPreview name="waveform-sizes" />
+
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
+### CSS Classes
+
+The Waveform component uses these CSS classes ([View source styles](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/waveform.css)):
+
+#### Base Classes [!toc]
+
+- `.waveform` - Root grid container
+- `.waveform__header` - Optional top metadata/title row
+- `.waveform__body` - Optional track + time layout wrapper
+- `.waveform__track` - Interactive canvas container (`role="slider"` when seekable)
+- `.waveform__canvas` - DPR-aware `<canvas>` surface
+- `.waveform__baseline` - Horizontal axis hairline
+- `.waveform__scrub-line` - Hover/scrub vertical cursor line
+- `.waveform__scrub-tooltip` - Floating timestamp readout
+- `.waveform__comment-add-pin` - Baseline `+` indicator when hovering in comment-pin zone
+- `.waveform__comment-user-pin` - Draggable user avatar pin placed for commenting
+- `.waveform__time` - Stacked or inline timestamp readout
+- `.waveform__loading` - Loading state overlay (`role="progressbar"`)
+- `.waveform__empty` - Empty state overlay
+- `.waveform__error` - Error state overlay (`role="alert"`)
+- `.waveform__region` - Selection window or range overlay
+- `.waveform__region-curtain` - Dimmed outer overlay on either side of the selected window or range
+- `.waveform__phases` - Track phase overlay container
+- `.waveform__markers` - Comment/cue marker overlay container
+- `.waveform__marker` - Native button marker pin
+- `.waveform__marker-tooltip` - Floating comment tooltip synced to playback, hover, or focus
+- `.waveform__controls` - Bottom controls row
+
+#### Variants & Modifiers [!toc]
+
+- `.waveform--mirrored`, `.waveform--bars`, `.waveform--preview`
+- `.waveform--sm`, `.waveform--md`, `.waveform--lg`, `.waveform--hero`
+- `.waveform--accent`, `.waveform--default`, `.waveform--success`, `.waveform--warning`, `.waveform--danger`
+- `.waveform__loading--baseline`, `.waveform__loading--bars`, `.waveform__loading--shimmer`
+
+#### States [!toc]
+
+- `[data-status="ready" | "loading" | "empty" | "error"]` on `.waveform`
+- `[data-playing="true"]`, `[data-disabled="true"]`, `[data-variant="..."]` on `.waveform`
+- `[data-interactive="true"]`, `[data-seeking="true"]` on `.waveform__track`
+- `[data-revealed="true"]`, `[data-active="true"]` on `.waveform__marker`
+
+## API Reference
+
+### Waveform
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'mirrored' \| 'bars' \| 'preview'` | `'mirrored'` | Visual rendering mode |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'hero'` | `'md'` | Track height preset |
+| `color` | `'accent' \| 'default' \| 'success' \| 'warning' \| 'danger'` | `'accent'` | Accent color for played bars |
+| `status` | `'ready' \| 'loading' \| 'empty' \| 'error'` | auto-inferred | Explicit lifecycle status |
+| `isLoading` | `boolean` | `false` | Shorthand for `status="loading"` |
+| `loadingVariant` | `'baseline' \| 'bars' \| 'shimmer'` | `'baseline'` | Visual loading presentation |
+| `samples` | `number[]` | `[]` | Normalized amplitude samples (`0-1` or `0-100`) |
+| `duration` | `number` | `0` | Total track duration in seconds |
+| `progress` | `number` | `0` | Playback percentage (`0-100`) |
+| `currentTime` | `number` | - | Current playback position in seconds |
+| `isPlaying` | `boolean` | `false` | Active playback state |
+| `dimWhenPaused` | `boolean` | `true` | Applies `brightness(0.82)` when paused |
+| `isDisabled` | `boolean` | `false` | Disables seeking, pinning, and region handles |
+| `revealAnimation` | `boolean` | `true` | Surge reveal animation on load |
+| `smoothing` | `number` | `0.1` | Envelope smoothing factor (`0-1`) |
+| `width` | `number \| string` | - | Custom width for the waveform container |
+| `barWidth` | `number` | `2` | Canvas bar width in CSS pixels |
+| `barGap` | `number` | `1` | Horizontal gap between bars in CSS pixels |
+| `barRadius` | `number` | `1.5` | Outer tip corner radius in CSS pixels |
+| `allowCommentPin` | `boolean` | `false` | Show `+` pin on baseline/lower hover and place avatar pin on click |
+| `commentTimestamp` | `number \| null` | - | Controlled timestamp (in seconds) for the user's comment avatar pin |
+| `defaultCommentTimestamp` | `number \| null` | `null` | Uncontrolled initial timestamp for the user's comment avatar pin |
+| `commentAvatarSrc` | `string` | - | Optional avatar image URL for the user's comment pin |
+| `commentAuthor` | `string` | `'You'` | Display name / initial fallback for the user's comment pin |
+| `onCommentTimestampChange` | `(seconds: number) => void` | - | Called when the user places or drags their comment pin |
+| `loadingLabel` | `string` | `'Analyzing audio waveform...'` | Default loading label |
+| `emptyLabel` | `string` | `'Select or upload audio to generate waveform'` | Default empty label |
+| `errorLabel` | `string` | `'Unable to load audio waveform'` | Default error label |
+| `onSeek` | `(progressPct: number) => void` | - | Called with percentage (`0-100`) on seek |
+| `onSeekTime` | `(seconds: number) => void` | - | Called with seconds on seek |
+
+### Waveform.Track
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showBaseline` | `boolean` | `true` | Render horizontal baseline hairline |
+| `showScrubLine` | `boolean` | `true` | Render hover/scrub line and tooltip |
+| `aria-label` | `string` | `'Audio playback position'` | Accessible slider label when interactive |
+
+### Waveform.Time
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `'stacked' \| 'inline'` | `'stacked'` | Stacked right column or inline text |
+| `showRemaining` | `boolean` | `false` | Show negative remaining time |
+
+### Waveform.Loading / Error / Empty
+
+| Component | Key Props | Description |
+| --- | --- | --- |
+| `Waveform.Loading` | `variant`, `label`, `forceMount` | Renders `role="progressbar"` overlay when loading |
+| `Waveform.Error` | `label`, `forceMount` | Renders `role="alert"` overlay on error |
+| `Waveform.Empty` | `label`, `forceMount` | Renders empty prompt when no samples exist |
+
+### Waveform.Region
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mode` | `'window' \| 'range'` | `'window'` in preview, else `'range'` | Clip window or dual-handle selector |
+| `start` | `number` | - | Start time in seconds |
+| `end` | `number` | - | End time in seconds |
+| `minDuration` | `number` | `0.5` | Minimum range length in seconds |
+| `onChange` | `(start: number, end: number) => void` | - | Called when handles move |
+
+### Waveform.Phases
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `phases` | `WaveformPhase[]` | - | Ordered musical structure segments |
+| `showPlayhead` | `boolean` | `true` | Render vertical diamond playhead |
+
+### Waveform.Markers & Waveform.Marker
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `time` | `number` | - | Timestamp in seconds |
+| `position` | `number` | - | Explicit percentage (`0-100`) |
+| `kind` | `'comment' \| 'cue'` | `'comment'` | Avatar pin or cue flag appearance |
+| `label` | `string` | - | Comment body or cue flag text |
+| `author` | `string` | - | Comment author name |
+| `avatarSrc` | `string` | - | Avatar image URL |
+| `color` | `string` | - | Custom pin color |
+| `isActive` | `boolean` | `false` | Highlight marker as active |
+| `activeWindow` | `number` | `4` | Seconds after `time` during which playback opens the tooltip and enlarges the avatar |
+| `showTooltip` | `boolean` | `true` | Render floating tooltip when active, hovered, focused, or matched by playback |
+
+## Related Components
+
+<RelatedComponents component="waveform" />

@@ -164,11 +164,11 @@ export function TunePaneIcons() {
         `import {${selected.importName}} from "@heroui/react";`,
         ``,
         `export function Example(props: TunepaneIconProps) {`,
-        `  return <${selected.importName} className="size-6" {...props} />;`,
+        `  return <${selected.importName} size="lg" {...props} />;`,
         `}`,
       ].join("\n")
     : "";
-  const jsxSnippet = selected ? `<${selected.importName} className="size-6" />` : "";
+  const jsxSnippet = selected ? `<${selected.importName} size="lg" />` : "";
 
   return (
     <>

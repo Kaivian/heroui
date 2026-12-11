@@ -243,6 +243,13 @@ export function SidebarNav() {
         <SidebarSeparator>Controls</SidebarSeparator>
         <TreeNode
           node={{
+            name: "Slider",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/slider`,
+          }}
+        />
+        <TreeNode
+          node={{
             name: "Switch",
             type: "page",
             url: `/${locale ?? "en"}/docs/react/components/switch`,
@@ -278,6 +285,13 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/components/popover`,
           }}
         />
+        <TreeNode
+          node={{
+            name: "Tooltip",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/tooltip`,
+          }}
+        />
         <SidebarSeparator>Collections</SidebarSeparator>
         <TreeNode
           node={{
@@ -300,6 +314,20 @@ export function SidebarNav() {
             name: "Avatar",
             type: "page",
             url: `/${locale ?? "en"}/docs/react/components/avatar`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Banner",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/banner`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Image Crop",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/image-crop`,
           }}
         />
         <SidebarSeparator>Typography</SidebarSeparator>
@@ -350,9 +378,23 @@ export function SidebarNav() {
         />
         <TreeNode
           node={{
+            name: "Profile",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/layout/profile`,
+          }}
+        />
+        <TreeNode
+          node={{
             name: "Sign In Form",
             type: "page",
             url: `/${locale ?? "en"}/docs/react/layout/sign-in-form`,
+          }}
+        />
+        <TreeNode
+          node={{
+            name: "Waveform",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/waveform`,
           }}
         />
       </div>

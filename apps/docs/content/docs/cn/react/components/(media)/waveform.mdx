@@ -1,0 +1,236 @@
+---
+title: Waveform 音频波形
+description: 交互式音频波形可视化组件，支持镜像反射、悬停左亮右暗分区、试听高亮窗口、乐曲段落标注、随播放进度联动的评论气泡以及通栏加载状态。
+icon: new
+links:
+  source: waveform/waveform.tsx
+  styles: waveform.css
+  storybook: Components/Media/Waveform
+---
+
+## 用法
+
+使用 `Waveform` 渲染高分屏清晰的交互式音频波形，支持指针悬停左侧高亮区分、拖拽跳转、键盘精细调节、暂停亮度衰减以及 Tunepane 标志性的自下而上涌现动画。
+
+<ComponentPreview name="waveform-default" />
+
+## 组件结构
+
+```tsx
+import {Waveform} from "@heroui/react";
+
+export default () => (
+  <Waveform
+    allowCommentPin
+    duration={204}
+    isPlaying={isPlaying}
+    progress={progress}
+    samples={peaks}
+    onCommentTimestampChange={setCommentTime}
+    onSeek={setProgress}
+  >
+    <Waveform.Header>
+      <span>曲目标题</span>
+      <span>128 BPM</span>
+    </Waveform.Header>
+    <Waveform.Track>
+      <Waveform.Loading variant="baseline" />
+      <Waveform.Error />
+      <Waveform.Empty />
+      <Waveform.Phases phases={phases} />
+      <Waveform.Region end={90} mode="window" start={60} onChange={handleRegionChange} />
+      <Waveform.Markers>
+        <Waveform.Marker author="Aria" label="Drop!" time={68} />
+      </Waveform.Markers>
+    </Waveform.Track>
+    <Waveform.Time />
+    <Waveform.Controls>{/* 播放/暂停、缩放按钮等 */}</Waveform.Controls>
+  </Waveform>
+);
+```
+
+## 示例
+
+### 加载状态（Loading States）
+
+`Waveform` 内置 `loading`、`empty` 与 `error` 生命周期状态，可通过 `loadingVariant` 在 `baseline`（扫光基线 + 三柱律动胶囊）、`bars`（通栏镜像谐波律动柱）与 `shimmer`（贯穿通栏柱体的流光扫描）之间切换。
+
+<ComponentPreview name="waveform-loading" />
+
+### 多种波形类型（Variants）
+
+支持 `mirrored`（67% 顶部主波 / 33% 底部倒影）、`bars`（中心对称柱状）与 `preview`（试听片段高亮并附带外侧压暗遮罩）。
+
+<ComponentPreview name="waveform-variants" />
+
+### 试听窗口（Preview Window）
+
+配合 `variant="preview"` 与 `Waveform.Region mode="window"`，对非试听区域添加半透明暗化遮罩，让用户聚焦可拖动的固定时长高潮片段。
+
+<ComponentPreview name="waveform-preview" />
+
+### 区间选择（Region Selection）
+
+使用 `Waveform.Region mode="range"` 提供带最小值限制的双滑块起止区间选择器，支持指针拖拽与方向键微调。
+
+<ComponentPreview name="waveform-region" />
+
+### 乐曲段落（Track Phases）
+
+通过 `Waveform.Phases` 在波形上方直接叠加前奏（Intro）、铺垫（Build-up）、高潮（Drop）、间奏（Breakdown）与尾奏（Outro）等彩色乐曲段落。
+
+<ComponentPreview name="waveform-phases" />
+
+### 评论标记与交互式插针（Comment Markers）
+
+使用 `Waveform.Markers` 与 `Waveform.Marker` 在基线上固定带时间戳的用户评论头像。播放进度到达评论时间窗口时会自动放大头像并弹出浮动评论气泡，播放经过后自动收起。开启 `allowCommentPin` 后，将鼠标悬停于基线附近或下半区域会显示 `+` 标记，点击即可不打断播放地放下或拖拽你的个人头像位置。
+
+<ComponentPreview name="waveform-markers" />
+
+### 尺寸与自定义几何（Sizes & Geometry）
+
+提供 `sm`、`md`（默认）、`lg` 与 `hero` 四种高度规格，同时支持通过 `width`、`barWidth`、`barGap` 与 `barRadius` 自定义容器宽度及波形柱体几何尺寸。
+
+<ComponentPreview name="waveform-sizes" />
+
+## 样式参考
+
+HeroUI 遵循 [BEM](https://bem.info/en/methodology/) 方法论，确保组件变体与状态可复用且易于自定义。
+
+### CSS 类
+
+Waveform 组件使用以下 CSS 类（[查看源码样式](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/waveform.css)）：
+
+#### 基础类 [!toc]
+
+- `.waveform`：根容器网格布局
+- `.waveform__header`：可选头部标题与元信息栏
+- `.waveform__body`：可选轨道与时间包装容器
+- `.waveform__track`：交互式画布轨道容器（可拖拽时具有 `role="slider"`）
+- `.waveform__canvas`：支持高分屏 DPR 的 `<canvas>` 表面
+- `.waveform__baseline`：水平基线刻度线
+- `.waveform__scrub-line`：悬停/拖拽垂直指示线
+- `.waveform__scrub-tooltip`：悬浮时间戳气泡
+- `.waveform__comment-add-pin`：悬停于基线评论区时显示的 `+` 圆点按钮
+- `.waveform__comment-user-pin`：点击后可拖动的用户评论头像标记
+- `.waveform__time`：堆叠或行内时间读数
+- `.waveform__loading`：加载遮罩层（`role="progressbar"`）
+- `.waveform__empty`：空状态提示
+- `.waveform__error`：错误状态提示（`role="alert"`）
+- `.waveform__region`：高亮窗口或区间选择叠加层
+- `.waveform__region-curtain`：选区或试听窗口外侧的半透明暗化遮罩
+- `.waveform__phases`：段落分区叠加层
+- `.waveform__markers`：标记按钮容器
+- `.waveform__marker`：原生按钮标记点
+- `.waveform__marker-tooltip`：随播放、悬停或聚焦弹出的评论气泡
+- `.waveform__controls`：底部操作栏插槽
+
+#### 变体与修饰类 [!toc]
+
+- `.waveform--mirrored`、`.waveform--bars`、`.waveform--preview`
+- `.waveform--sm`、`.waveform--md`、`.waveform--lg`、`.waveform--hero`
+- `.waveform--accent`、`.waveform--default`、`.waveform--success`、`.waveform--warning`、`.waveform--danger`
+- `.waveform__loading--baseline`、`.waveform__loading--bars`、`.waveform__loading--shimmer`
+
+#### 状态属性 [!toc]
+
+- `[data-status="ready" | "loading" | "empty" | "error"]`（位于 `.waveform`）
+- `[data-playing="true"]`、`[data-disabled="true"]`、`[data-variant="..."]`（位于 `.waveform`）
+- `[data-interactive="true"]`、`[data-seeking="true"]`（位于 `.waveform__track`）
+- `[data-revealed="true"]`、`[data-active="true"]`（位于 `.waveform__marker`）
+
+## API 参考
+
+### Waveform
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `variant` | `'mirrored' \| 'bars' \| 'preview'` | `'mirrored'` | 波形渲染类型 |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'hero'` | `'md'` | 波形高度尺寸 |
+| `color` | `'accent' \| 'default' \| 'success' \| 'warning' \| 'danger'` | `'accent'` | 已播放波形颜色主题 |
+| `status` | `'ready' \| 'loading' \| 'empty' \| 'error'` | 自动推断 | 显式生命周期状态 |
+| `isLoading` | `boolean` | `false` | `status="loading"` 的快捷布尔属性 |
+| `loadingVariant` | `'baseline' \| 'bars' \| 'shimmer'` | `'baseline'` | 加载状态动画样式 |
+| `samples` | `number[]` | `[]` | 归一化振幅峰值数组（`0-1` 或 `0-100`） |
+| `duration` | `number` | `0` | 音频总时长（秒） |
+| `progress` | `number` | `0` | 当前播放进度百分比（`0-100`） |
+| `currentTime` | `number` | - | 当前播放时间（秒） |
+| `isPlaying` | `boolean` | `false` | 是否正在播放 |
+| `dimWhenPaused` | `boolean` | `true` | 暂停时自动应用 `brightness(0.82)` |
+| `isDisabled` | `boolean` | `false` | 禁用跳转、评论插针与区间手柄 |
+| `revealAnimation` | `boolean` | `true` | 数据就绪时触发自下而上涌现动画 |
+| `smoothing` | `number` | `0.1` | 包络平滑系数（`0-1`） |
+| `width` | `number \| string` | - | 自定义波形组件整体宽度 |
+| `barWidth` | `number` | `2` | 单个波形柱宽度（CSS 像素） |
+| `barGap` | `number` | `1` | 波形柱间距（CSS 像素） |
+| `barRadius` | `number` | `1.5` | 波形柱外端圆角半径（CSS 像素） |
+| `allowCommentPin` | `boolean` | `false` | 悬停基线/底部时显示 `+` 并允许点击放置个人头像 |
+| `commentTimestamp` | `number \| null` | - | 受控的用户评论头像时间戳（秒） |
+| `defaultCommentTimestamp` | `number \| null` | `null` | 非受控模式下初始用户头像时间戳（秒） |
+| `commentAvatarSrc` | `string` | - | 用户评论标记的头像图片地址 |
+| `commentAuthor` | `string` | `'You'` | 用户评论标记的显示名称与首字母占位符 |
+| `onCommentTimestampChange` | `(seconds: number) => void` | - | 用户点击放置或拖拽个人头像标记时的回调 |
+| `loadingLabel` | `string` | `'Analyzing audio waveform...'` | 默认加载提示文本 |
+| `emptyLabel` | `string` | `'Select or upload audio to generate waveform'` | 默认空状态文本 |
+| `errorLabel` | `string` | `'Unable to load audio waveform'` | 默认错误提示文本 |
+| `onSeek` | `(progressPct: number) => void` | - | 进度百分比跳转回调 |
+| `onSeekTime` | `(seconds: number) => void` | - | 秒数跳转回调 |
+
+### Waveform.Track
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `showBaseline` | `boolean` | `true` | 是否显示水平基线 |
+| `showScrubLine` | `boolean` | `true` | 是否显示悬停/拖拽垂直线与时间气泡 |
+| `aria-label` | `string` | `'Audio playback position'` | 滑块无障碍标签 |
+
+### Waveform.Time
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `orientation` | `'stacked' \| 'inline'` | `'stacked'` | 右侧上下堆叠或行内展示 |
+| `showRemaining` | `boolean` | `false` | 是否显示负向剩余时间 |
+
+### Waveform.Loading / Error / Empty
+
+| 组件 | 常用属性 | 说明 |
+| --- | --- | --- |
+| `Waveform.Loading` | `variant`、`label`、`forceMount` | 加载态渲染 `role="progressbar"` 遮罩 |
+| `Waveform.Error` | `label`、`forceMount` | 错误态渲染 `role="alert"` 提示 |
+| `Waveform.Empty` | `label`、`forceMount` | 无采样数据时渲染空状态提示 |
+
+### Waveform.Region
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `mode` | `'window' \| 'range'` | `preview` 下为 `'window'`，否则 `'range'` | 移动试听窗口或双滑块选区 |
+| `start` | `number` | - | 起始时间（秒） |
+| `end` | `number` | - | 结束时间（秒） |
+| `minDuration` | `number` | `0.5` | 最小区间时长（秒） |
+| `onChange` | `(start: number, end: number) => void` | - | 区间变更回调 |
+
+### Waveform.Phases
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `phases` | `WaveformPhase[]` | - | 有序乐曲段落数据 |
+| `showPlayhead` | `boolean` | `true` | 是否显示菱形垂直播放头 |
+
+### Waveform.Markers 与 Waveform.Marker
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `time` | `number` | - | 标记所在秒数 |
+| `position` | `number` | - | 显式水平百分比（`0-100`） |
+| `kind` | `'comment' \| 'cue'` | `'comment'` | 头像气泡或 Cue 旗帜外观 |
+| `label` | `string` | - | 评论正文或旗帜文字 |
+| `author` | `string` | - | 评论作者名 |
+| `avatarSrc` | `string` | - | 评论头像 URL |
+| `color` | `string` | - | 自定义标记颜色 |
+| `isActive` | `boolean` | `false` | 高亮显示当前选中标记 |
+| `activeWindow` | `number` | `4` | 播放头经过该标记时自动展示气泡并放大头像的窗口秒数 |
+| `showTooltip` | `boolean` | `true` | 匹配播放窗口、悬停或聚焦时渲染浮动气泡 |
+
+## 相关组件
+
+<RelatedComponents component="waveform" />

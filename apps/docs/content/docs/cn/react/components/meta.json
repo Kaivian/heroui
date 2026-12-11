@@ -74,6 +74,8 @@
     "---媒体---",
     "(media)/avatar",
     "(media)/avatar-group",
+    "(media)/banner",
+    "(media)/image-crop",
     "---选择器---",
     "(pickers)/autocomplete",
     "(pickers)/combo-box",
