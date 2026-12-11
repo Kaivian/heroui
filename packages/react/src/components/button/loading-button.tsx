@@ -14,22 +14,38 @@ export interface LoadingButtonProps extends Omit<ButtonRootProps, "children"> {
   icon: ReactNode;
   labels?: Partial<Record<LoadingButtonProps["state"], string>>;
   indicator?: "stroke" | "spinner";
+  result?: "success" | "failure";
   onDoneAnimationComplete?: () => void;
 }
 
 const lap = "a8 8 0 1 0 0 16a8 8 0 1 0 0 -16";
 const checkLegs = "l4.3 4.3q.7.7 1.4 0l9.3-9.3";
-const connector = `M12 4${lap}${lap}C8.5 4 2.5 9.5 4.5 11.5`;
-const track = connector + checkLegs;
+const strokes = {
+  success: {start: "M4.5 11.5", connector: "C8.5 4 2.5 9.5 4.5 11.5", mark: checkLegs},
+  failure: {start: "M6 6", connector: "C9 4 7 5 6 6", mark: "l12 12"},
+};
 
-type StrokePhase = "circle" | "check" | "settled";
+type StrokePhase = "circle" | "result" | "settled";
 
-function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) => void}) {
+function Stroke({
+  done,
+  onPhase,
+  result,
+}: {
+  done: boolean;
+  onPhase: (value: StrokePhase) => void;
+  result: NonNullable<LoadingButtonProps["result"]>;
+}) {
   const pathRef = useRef<SVGPathElement>(null);
+  const crossRef = useRef<SVGPathElement>(null);
   const clock = useRef({elapsed: 0, lastFrame: null as number | null});
+  const stroke = strokes[result];
+  const connector = `M12 4${lap}${lap}${stroke.connector}`;
+  const track = connector + stroke.mark;
 
   useLayoutEffect(() => {
     const path = pathRef.current;
+    const cross = crossRef.current;
 
     if (!path) return;
     if (
@@ -38,6 +54,8 @@ function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) =
     ) {
       path.style.removeProperty("stroke-dasharray");
       path.style.removeProperty("stroke-dashoffset");
+      cross?.style.removeProperty("stroke-dasharray");
+      cross?.style.removeProperty("visibility");
       onPhase("settled");
 
       return;
@@ -52,7 +70,7 @@ function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) =
     const circle = path.getTotalLength();
 
     path.setAttribute("d", connector);
-    const checkStart = path.getTotalLength();
+    const markStart = path.getTotalLength();
     const lapMs = 1000;
     const speed = circle / lapMs;
     // An early result finishes lap one. A later result finishes the current lap.
@@ -61,9 +79,12 @@ function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) =
       : Infinity;
 
     path.setAttribute("d", track);
-    const length = path.getTotalLength();
+    const primaryLength = path.getTotalLength();
+    const crossLength = cross?.getTotalLength() ?? 0;
+    const length = primaryLength + crossLength;
     const seam = 2 * circle;
-    let drawingCheck = false;
+    let drawingResult = false;
+    let firstDiagonalComplete = false;
     let frame = 0;
 
     const draw = (time: number) => {
@@ -74,7 +95,7 @@ function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) =
       clock.current.lastFrame = Math.max(time, clock.current.lastFrame ?? time);
       const distance = clock.current.elapsed * speed;
       const afterSeam = distance - finishAt;
-      // Brake only over the last three units of the check, reaching zero velocity at its tip.
+      // Brake over the last three units, reaching zero velocity at the final tip.
       const brakeDistance = 3;
       const brakeStart = length - brakeDistance;
       const travel = seam + afterSeam;
@@ -87,21 +108,39 @@ function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) =
             : length - brakeDistance * (1 - braking) ** 2;
       const progress = Math.max(0, (head - seam) / (length - seam));
       const tailStart = seam - 0.45 * circle;
-      // Match the incoming tail speed and ease it to rest at the start of the check.
+      // Match the incoming tail speed and ease it to rest at the start of the result.
       const tail =
         afterSeam < 0
           ? head - Math.min(distance, 0.45 * circle)
           : tailStart +
-            (checkStart - tailStart) * progress ** 2 * (3 - 2 * progress) +
+            (markStart - tailStart) * progress ** 2 * (3 - 2 * progress) +
             (length - seam) * progress * (1 - progress) ** 2;
 
-      path.style.strokeDasharray = `${head - tail} ${length + 1}`;
-      path.style.strokeDashoffset = String(-tail);
-      if (!drawingCheck && head >= checkStart) {
-        drawingCheck = true;
-        onPhase("check");
+      if (!firstDiagonalComplete) {
+        if (cross && head >= primaryLength) {
+          // The curved track's dash metrics can trim the first diagonal's cap.
+          path.setAttribute("d", stroke.start + stroke.mark);
+          path.style.removeProperty("stroke-dasharray");
+          path.style.removeProperty("stroke-dashoffset");
+          firstDiagonalComplete = true;
+        } else {
+          path.style.strokeDasharray = `${head - tail} ${length + 1}`;
+          path.style.strokeDashoffset = String(-tail);
+        }
+      }
+      if (cross) {
+        const drawn = Math.max(0, head - primaryLength);
+
+        cross.style.visibility = drawn > 0 ? "visible" : "hidden";
+        cross.style.strokeDasharray = `${drawn} ${crossLength + 1}`;
+      }
+      if (!drawingResult && head >= markStart) {
+        drawingResult = true;
+        onPhase("result");
       }
       if (head === length) {
+        cross?.style.removeProperty("stroke-dasharray");
+        cross?.style.removeProperty("visibility");
         onPhase("settled");
       } else {
         frame = requestAnimationFrame(draw);
@@ -112,19 +151,28 @@ function Stroke({done, onPhase}: {done: boolean; onPhase: (value: StrokePhase) =
     draw(clock.current.lastFrame ?? now);
 
     return () => cancelAnimationFrame(frame);
-  }, [done, onPhase]);
+  }, [connector, done, onPhase, stroke, track]);
 
   return (
     <svg aria-hidden="true" fill="none" height="16" viewBox="2 2 20 20" width="16">
       <path
         ref={pathRef}
-        d={done ? `M4.5 11.5${checkLegs}` : track}
+        d={done ? stroke.start + stroke.mark : track}
         stroke="currentColor"
         strokeDasharray={done ? undefined : "22 200"}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="2"
       />
+      {!!done && result === "failure" && (
+        <path
+          ref={crossRef}
+          d="M18 6 6 18"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth="2"
+        />
+      )}
     </svg>
   );
 }
@@ -135,6 +183,7 @@ export function LoadingButton({
   isPending,
   labels,
   onDoneAnimationComplete,
+  result = "success",
   state,
   ...props
 }: LoadingButtonProps) {
@@ -214,7 +263,8 @@ export function LoadingButton({
   return (
     <ButtonRoot
       {...props}
-      data-drawing-check={(finishing && phase === "check") || undefined}
+      data-drawing-check={(finishing && phase === "result" && result === "success") || undefined}
+      data-drawing-cross={(finishing && phase === "result" && result === "failure") || undefined}
       isPending={isPending ?? (state === "loading" || finishing)}
     >
       <span className="button__loading-content" data-slot="loading-content" style={{width}}>
@@ -229,7 +279,7 @@ export function LoadingButton({
             ) : indicator === "spinner" && state === "loading" ? (
               <Spinner color="current" size="sm" />
             ) : (
-              <Stroke done={state === "done"} onPhase={setPhase} />
+              <Stroke done={state === "done"} result={result} onPhase={setPhase} />
             )}
           </span>
           {!!label && (

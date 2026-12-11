@@ -28,7 +28,8 @@ const SeparatorRoot = ({
   const context = useSlottedContext(SeparatorContext, props.slot);
   const resolvedRender = render ?? context?.render;
   const resolvedOrientation = orientation ?? context?.orientation ?? "horizontal";
-  const elementType = props.elementType ?? context?.elementType ?? "div";
+  const elementType =
+    props.elementType ?? context?.elementType ?? (isDecorative ? "div" : undefined);
   const resolvedClassName = useMemo(
     () =>
       separatorVariants({
@@ -46,6 +47,7 @@ const SeparatorRoot = ({
       data-slot="separator"
       orientation={resolvedOrientation}
       {...props}
+      elementType={elementType}
       render={
         isDecorative
           ? (domProps, values) => {
@@ -61,7 +63,7 @@ const SeparatorRoot = ({
                 : React.createElement(
                     elementType === "hr" && resolvedOrientation === "vertical"
                       ? "div"
-                      : elementType,
+                      : (elementType ?? "div"),
                     decorativeProps,
                   );
             }

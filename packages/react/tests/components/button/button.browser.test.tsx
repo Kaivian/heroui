@@ -1,6 +1,7 @@
 import type {LoadingButtonProps} from "@/components/button";
 
 import {render} from "@heroui/testing/browser";
+import {vi} from "vitest";
 import {page} from "vitest/browser";
 
 import {LoadingButton} from "@/components/button";
@@ -105,5 +106,46 @@ describe("Button (browser)", () => {
     const bounds = button.getBoundingClientRect();
 
     expect(icon.left + icon.width / 2).toBeCloseTo(bounds.left + bounds.width / 2, 0);
+  });
+
+  it("draws both strokes of the failure cross before completing", async () => {
+    const onDone = vi.fn();
+    const fixture = (state: LoadingButtonProps["state"], result?: LoadingButtonProps["result"]) => (
+      <LoadingButton
+        aria-label="Upload"
+        icon="+"
+        labels={{done: "Upload failed"}}
+        result={result}
+        state={state}
+        onDoneAnimationComplete={onDone}
+      />
+    );
+    const view = await render(fixture("loading"));
+    const button = page.getByRole("button", {name: "Upload"}).element();
+
+    await view.rerender(fixture("done", "failure"));
+    const [first, second] = button.querySelectorAll<SVGPathElement>("svg path");
+
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    await expect.poll(() => button.hasAttribute("data-drawing-cross"), {timeout: 3000}).toBe(true);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(second!.style.visibility).toBe("hidden");
+    await expect.poll(() => button.textContent, {timeout: 3000}).toBe("Upload failed");
+    expect(getComputedStyle(second!).visibility).toBe("visible");
+    expect(second!.style.strokeDasharray).toBe("");
+    expect(first!.style.strokeDasharray).toBe("");
+    expect(first!.style.strokeDashoffset).toBe("");
+    const firstBounds = first!.getBBox();
+    const secondBounds = second!.getBBox();
+
+    expect([firstBounds.x, firstBounds.y, firstBounds.width, firstBounds.height]).toEqual([
+      secondBounds.x,
+      secondBounds.y,
+      secondBounds.width,
+      secondBounds.height,
+    ]);
+    expect(first!.getTotalLength()).toBeCloseTo(second!.getTotalLength(), 2);
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 });

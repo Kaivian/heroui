@@ -24,6 +24,7 @@ function useDemoLoading() {
 
 export function LoadingStatePreview() {
   const iconButton = useDemoLoading();
+  const failureButton = useDemoLoading();
   const [spinning, setSpinning] = useState(false);
   const textButton = useDemoLoading();
   const [labels, setLabels] = useState(defaultLabels);
@@ -31,8 +32,13 @@ export function LoadingStatePreview() {
 
   return (
     <div className="flex w-full min-w-0 flex-col items-center gap-3">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <LoadingState {...iconButton} labels={{}} />
+        <LoadingState
+          {...failureButton}
+          labels={{done: "Upload failed", idle: "Try failed upload"}}
+          result="failure"
+        />
         <span className="inline-flex" onAnimationIteration={() => setSpinning(false)}>
           <LoadingState
             indicator="spinner"

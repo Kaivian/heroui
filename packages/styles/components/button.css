@@ -251,7 +251,9 @@
     opacity: 1;
   }
 }
-.button[data-drawing-check="true"]:not(:disabled):has(.button__loading-content) {
+.button:is([data-drawing-check="true"], [data-drawing-cross="true"]):not(:disabled):has(
+    .button__loading-content
+  ) {
   opacity: 1;
 }
 .button__loading-label {

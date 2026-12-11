@@ -348,6 +348,13 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/layout/navigation-bar`,
           }}
         />
+        <TreeNode
+          node={{
+            name: "Sign In Form",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/layout/sign-in-form`,
+          }}
+        />
       </div>
     </>
   );

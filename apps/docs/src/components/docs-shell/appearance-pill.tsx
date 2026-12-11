@@ -101,7 +101,6 @@ function ThemePicker() {
                 alt=""
                 className="size-full object-cover"
                 height={16}
-                placeholder="blur"
                 src={current.image}
                 width={16}
               />

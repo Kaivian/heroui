@@ -11,14 +11,16 @@ export function LoadingState({
   indicator,
   labels = defaultLabels,
   onPress,
+  result,
   state,
-}: Pick<LoadingButtonProps, "state" | "onPress" | "indicator" | "labels">) {
+}: Pick<LoadingButtonProps, "state" | "onPress" | "indicator" | "labels" | "result">) {
   return (
     <LoadingButton
       aria-label={labels[state] || (state === "done" ? "Upload again" : "Upload file")}
       icon={<Paperclip />}
       indicator={indicator}
       labels={labels}
+      result={result}
       state={state}
       onPress={onPress}
     />
