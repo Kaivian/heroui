@@ -1,42 +1,6 @@
-export type TunePaneNotificationItem =
-  | {
-      action: "liked your track" | "reposted your track";
-      actor: string;
-      actorAvatarUrl: string;
-      artworkUrl: string;
-      id: string;
-      time: string;
-      track: string;
-      type: "track";
-    }
-  | {
-      actor: string;
-      actorAvatarUrl: string;
-      artworkUrl: string;
-      comment: string;
-      id: string;
-      time: string;
-      type: "mention";
-    }
-  | {
-      actor: string;
-      actorAvatarUrl: string;
-      id: string;
-      initialFollowing: boolean;
-      time: string;
-      type: "follow";
-    };
+import type {TunepaneMessageItem, TunepaneNotificationItem} from "@heroui/react";
 
-export interface TunePaneMessageItem {
-  date: string;
-  id: string;
-  isOfficial?: boolean;
-  preview: string;
-  sender: string;
-  verified?: boolean;
-}
-
-export const MOCK_NOTIFICATIONS: readonly TunePaneNotificationItem[] = [
+export const MOCK_NOTIFICATIONS: readonly TunepaneNotificationItem[] = [
   {
     action: "liked your track",
     actor: "Theluc",
@@ -113,7 +77,7 @@ export const MOCK_NOTIFICATIONS: readonly TunePaneNotificationItem[] = [
   },
 ];
 
-export const MOCK_MESSAGES: readonly TunePaneMessageItem[] = [
+export const MOCK_MESSAGES: readonly TunepaneMessageItem[] = [
   {
     date: "13 September 2026",
     id: "msg-1",

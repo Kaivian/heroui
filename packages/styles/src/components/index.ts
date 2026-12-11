@@ -89,3 +89,4 @@ export * from "./toggle-button-group";
 export * from "./toolbar";
 export * from "./tooltip";
 export * from "./waveform";
+export * from "./tunepane-navigation-bar";

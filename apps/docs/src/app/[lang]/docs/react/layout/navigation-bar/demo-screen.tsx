@@ -1,14 +1,7 @@
 "use client";
 
-import type {TunePaneMobileTab} from "@/demos/tunepane/TunePaneMobileNavigation";
-
 import {ChevronRight} from "lucide-react";
-import {memo, useCallback, useEffect, useState} from "react";
-
-import {TunePaneMobileNavigation} from "@/demos/tunepane/TunePaneMobileNavigation";
-import {useMockData} from "@/hooks/use-mock-data";
-
-import {PhoneFrame} from "./phone-frame";
+import {memo} from "react";
 
 const POPULAR_TRACKS = [
   {
@@ -87,15 +80,15 @@ const RECENT_SEARCHES = [
 
 const LIBRARY_ROWS = ["Likes", "Playlists", "Albums", "Following", "History"] as const;
 
-const NOW_PLAYING = {
+export const NOW_PLAYING = {
   artist: "PowD",
   artworkUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
   progress: 38,
   title: "Hieu Thu Hai x Binh Gold - PowD Edit",
 };
 
-const DemoScreen = memo(function DemoScreen({tab}: {tab: TunePaneMobileTab}) {
-  if (tab === "Home") {
+export const DemoScreen = memo(function DemoScreen({tab}: {tab: string}) {
+  if (tab === "Discover") {
     return (
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between">
@@ -179,49 +172,3 @@ const DemoScreen = memo(function DemoScreen({tab}: {tab: TunePaneMobileTab}) {
     </div>
   );
 });
-
-const renderDemoScreen = (tab: TunePaneMobileTab) => <DemoScreen tab={tab} />;
-
-export function MobilePreview() {
-  const {enabled: mockData} = useMockData();
-  const [status, setStatus] = useState("");
-  const [session, setSession] = useState<"guest" | "pending" | "signed-in">("guest");
-
-  useEffect(() => {
-    if (session !== "pending") return;
-    const timer = window.setTimeout(() => setSession("signed-in"), 750);
-
-    return () => window.clearTimeout(timer);
-  }, [session]);
-
-  const handleSearch = useCallback((query: string) => setStatus(`Search: ${query}`), []);
-  const handleSignIn = useCallback(() => setSession("pending"), []);
-  const handleAction = useCallback((action: string) => {
-    if (action === "Sign out") setSession("guest");
-    setStatus(action);
-  }, []);
-
-  return (
-    <div>
-      <PhoneFrame>
-        {(portalContainer) => (
-          <TunePaneMobileNavigation
-            mockData={mockData}
-            nowPlaying={mockData ? NOW_PLAYING : undefined}
-            portalContainer={portalContainer}
-            signedIn={session === "signed-in"}
-            signingIn={session === "pending"}
-            onAction={handleAction}
-            onSearch={handleSearch}
-            onSignIn={handleSignIn}
-          >
-            {mockData ? renderDemoScreen : undefined}
-          </TunePaneMobileNavigation>
-        )}
-      </PhoneFrame>
-      <p className="mt-2 min-h-5 text-center text-sm text-muted" role="status">
-        {status || "\u00a0"}
-      </p>
-    </div>
-  );
-}

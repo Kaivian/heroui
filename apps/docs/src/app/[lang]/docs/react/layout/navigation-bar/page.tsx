@@ -1,21 +1,34 @@
-import {readFile} from "node:fs/promises";
-import {join} from "node:path";
-
 import {CollapsibleCode} from "@/components/collapsible-code";
 import {DocsDescription, DocsPage, DocsTitle} from "@/components/fumadocs/layouts/notebook/page";
 
-import {MobilePreview} from "./mobile-preview";
 import {Preview} from "./preview";
 
 export const metadata = {title: "Navigation bar · Tunepane"};
 
+const example = `"use client";
+
+import {TunepaneNavigationBar} from "@heroui/react";
+
+export function AppNavigation({session, inbox, router}) {
+  return (
+    <TunepaneNavigationBar
+      user={session.user}
+      onInboxOpen={inbox.load}
+      messages={{
+        items: inbox.messages,
+        isLoading: inbox.isLoading,
+        onSelect: (message) => router.openConversation(message.id),
+      }}
+      notifications={{items: inbox.notifications}}
+      onTabChange={router.openTab}
+      onSearch={router.search}
+      onSignIn={session.signIn}
+    />
+  );
+}`;
+
 export default async function Page({params}: {params: Promise<{lang: string}>}) {
   const {lang} = await params;
-  const [code, inboxCode, mobileCode] = await Promise.all([
-    readFile(join(process.cwd(), "src/demos/tunepane/TunePaneNavigationBar.tsx"), "utf8"),
-    readFile(join(process.cwd(), "src/demos/tunepane/TunePaneInboxPanels.tsx"), "utf8"),
-    readFile(join(process.cwd(), "src/demos/tunepane/TunePaneMobileNavigation.tsx"), "utf8"),
-  ]);
 
   return (
     <DocsPage
@@ -27,28 +40,36 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
       <DocsTitle>Navigation bar</DocsTitle>
       <DocsDescription>
         {lang === "cn"
-          ? "Tunepane 专属布局，使用主题中的现有组件组合而成。"
-          : "A Tunepane layout composed from the theme’s buttons, search field, avatar, dropdowns, and popovers."}
+          ? "自适应导航栏内置桌面下拉菜单、移动端底部抽屉以及收件箱动画。"
+          : "One responsive Tunepane navigation bar with desktop popovers, mobile bottom sheets and animated inbox panels."}
       </DocsDescription>
       <Preview />
-      <section className="mt-10 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-xl font-semibold tracking-tight">Mobile</h2>
-          <p className="text-sm text-muted">
-            {lang === "cn"
-              ? "移动端底部标签栏，含紧凑顶部栏、底部抽屉与迷你播放器，在模拟手机中预览。"
-              : "Bottom tab bar with compact top bar, bottom sheets and a mini player, previewed in a simulated phone."}
-          </p>
-        </div>
-        <MobilePreview />
-      </section>
       <section className="mt-8 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold tracking-tight">Example code</h2>
-        </div>
-        <CollapsibleCode code={code} title="TunePaneNavigationBar.tsx" />
-        <CollapsibleCode code={mobileCode} title="TunePaneMobileNavigation.tsx" />
-        <CollapsibleCode code={inboxCode} title="TunePaneInboxPanels.tsx" />
+        <h2 className="text-xl font-semibold tracking-tight">{lang === "cn" ? "用法" : "Usage"}</h2>
+        <p>
+          {lang === "cn" ? (
+            <>
+              在应用的 <code>html</code> 元素上设置 <code>data-design-theme="tunepane"</code>
+              ，让导航栏与弹层使用同一主题。
+            </>
+          ) : (
+            <>
+              Set <code>data-design-theme="tunepane"</code> on your app’s <code>html</code> element
+              to apply the Tunepane theme to the bar and its portaled menus.
+            </>
+          )}
+        </p>
+        <CollapsibleCode code={example} title="AppNavigation.tsx" />
+        <p>
+          {lang === "cn"
+            ? "使用 tabs、accountItems、utilsItems 和 moreGroups 自定义导航。activeTab 和 onTabChange 可与路由同步。默认在小于 48rem 的视口显示移动布局，可通过 mobileQuery 修改断点。"
+            : "Use tabs, accountItems, utilsItems and moreGroups to configure navigation. Sync activeTab and onTabChange with your router. Viewports below 48rem use the mobile layout. Set mobileQuery to change the breakpoint."}
+        </p>
+        <p>
+          {lang === "cn"
+            ? "通过 messages 和 notifications 传入 items、isLoading 和 onSelect。可通过 onInboxOpen 按需加载数据。使用 className 设置根元素样式，通过 classNames 定制桌面导航栏、移动端头部、底部标签栏、内容区和收件箱。"
+            : "Pass items, isLoading and onSelect through messages and notifications. Fetch data on demand with onInboxOpen. Use className for the root and classNames for the desktop bar, mobile header, bottom bar, content and inbox."}
+        </p>
       </section>
     </DocsPage>
   );

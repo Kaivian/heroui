@@ -215,6 +215,7 @@ export function LoadingButton({
       // Use the fractional layout width before rounding up, including padding.
       const measured = Math.ceil(parseFloat(getComputedStyle(element).width));
 
+      if (!Number.isFinite(measured)) return;
       if (visibleState === "idle" && measured > 0) idleWidth.current = measured;
       setWidth(keepIdleWidth ? (idleWidth.current ?? measured) : measured);
     };
