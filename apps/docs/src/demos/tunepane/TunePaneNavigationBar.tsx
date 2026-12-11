@@ -16,7 +16,8 @@ import {
   TunepaneLogo,
 } from "@heroui/react";
 import {Bell, ChevronDown, Ellipsis, Mail, Plus, Upload} from "lucide-react";
-import {Fragment, useCallback, useState} from "react";
+import {motion, useReducedMotion} from "motion/react";
+import {Fragment, useCallback, useLayoutEffect, useRef, useState} from "react";
 
 import {
   DEFAULT_ACCOUNT_ITEMS,
@@ -25,12 +26,7 @@ import {
   DEFAULT_TUNEPANE_USER,
   DEFAULT_UTILS_ITEMS,
 } from "./shared/navigation-data";
-import {
-  AccountHeader,
-  SignInAction,
-  TunePaneUserAvatar,
-  useSignInReveal,
-} from "./shared/primitives";
+import {AccountHeader, SignInAction, TunePaneUserAvatar} from "./shared/primitives";
 import {TunePaneMessagesPanel, TunePaneNotificationsPanel} from "./TunePaneInboxPanels";
 
 export type {TunePaneMenuGroup, TunePaneMenuItem, TunePaneUser} from "./shared/navigation-data";
@@ -56,6 +52,44 @@ export interface TunePaneNavigationBarProps {
   utilsItems?: readonly TunePaneMenuItem[];
 }
 
+function useNavbarOverlay() {
+  const [trigger, triggerRef] = useState<HTMLButtonElement | null>(null);
+  const [crossOffset, setCrossOffset] = useState(0);
+
+  const [menu, setPopover] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const nav = trigger?.closest("nav");
+
+    if (!menu || !trigger || !nav) return;
+
+    const update = () => {
+      const bounds = nav.getBoundingClientRect();
+      const button = trigger.getBoundingClientRect();
+
+      menu.style.setProperty("max-width", `${bounds.width}px`);
+      if (menu.getAttribute("data-slot") === "dropdown-popover") {
+        menu.style.setProperty("min-width", `min(13.75rem, ${bounds.width}px)`);
+      }
+      const centered = button.left + (button.width - menu.offsetWidth) / 2;
+      const left = Math.max(bounds.left, Math.min(centered, bounds.right - menu.offsetWidth));
+
+      setCrossOffset(left - centered);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+
+    observer.observe(nav);
+    observer.observe(menu);
+    observer.observe(trigger);
+
+    return () => observer.disconnect();
+  }, [menu, trigger]);
+
+  return {crossOffset, setPopover, triggerRef};
+}
+
 function renderTextMenuItem(label: string) {
   return (
     <Dropdown.Item key={label} id={label} textValue={label}>
@@ -78,17 +112,24 @@ function InboxPopover({
   renderPanel?: (close: () => void) => ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const {
+    crossOffset: overlayOffset,
+    setPopover: overlayPopoverRef,
+    triggerRef: overlayTriggerRef,
+  } = useNavbarOverlay();
   const close = useCallback(() => setIsOpen(false), []);
   const useCustomPanel = children === undefined && renderPanel !== undefined;
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button isIconOnly aria-label={label} variant="ghost">
+      <Button ref={overlayTriggerRef} isIconOnly aria-label={label} variant="ghost">
         <Icon />
       </Button>
       <Popover.Content
+        ref={overlayPopoverRef}
         className={useCustomPanel ? popoverClassName : undefined}
         containerPadding={12}
+        crossOffset={overlayOffset}
         placement="bottom"
       >
         <Popover.Dialog
@@ -131,7 +172,47 @@ export function TunePaneNavigationBar({
 }: TunePaneNavigationBarProps = {}) {
   const [internalTab, setInternalTab] = useState(() => defaultActiveTab ?? tabs[0] ?? "");
   const selectedTab = activeTab ?? internalTab;
-  const {revealAccount, showAccount} = useSignInReveal(signedIn);
+  const reduceMotion = useReducedMotion();
+  const accountContent = useRef<HTMLDivElement>(null);
+  const [accountWidth, setAccountWidth] = useState<number>();
+
+  useLayoutEffect(() => {
+    const content = accountContent.current;
+
+    if (!content) return;
+    const measure = () => setAccountWidth(content.getBoundingClientRect().width);
+
+    measure();
+    const observer = new ResizeObserver(measure);
+
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, []);
+  const [accountVisible, setAccountVisible] = useState(signedIn);
+  const [fading, setFading] = useState(false);
+  const finishStroke = useCallback(() => setFading(true), []);
+
+  if (!signedIn && (accountVisible || fading)) {
+    setAccountVisible(false);
+    setFading(false);
+  }
+
+  const {
+    crossOffset: utilsOffset,
+    setPopover: utilsPopoverRef,
+    triggerRef: utilsTriggerRef,
+  } = useNavbarOverlay();
+  const {
+    crossOffset: accountOffset,
+    setPopover: accountPopoverRef,
+    triggerRef: accountTriggerRef,
+  } = useNavbarOverlay();
+  const {
+    crossOffset: moreOffset,
+    setPopover: morePopoverRef,
+    triggerRef: moreTriggerRef,
+  } = useNavbarOverlay();
 
   const selectTab = useCallback(
     (label: string) => {
@@ -182,10 +263,15 @@ export function TunePaneNavigationBar({
             </Tabs>
 
             <Dropdown>
-              <Button variant="ghost">
+              <Button ref={utilsTriggerRef} variant="ghost">
                 Utils <ChevronDown />
               </Button>
-              <Dropdown.Popover containerPadding={12} placement="bottom">
+              <Dropdown.Popover
+                ref={utilsPopoverRef}
+                containerPadding={12}
+                crossOffset={utilsOffset}
+                placement="bottom"
+              >
                 <Dropdown.Menu aria-label="Utils" onAction={(key) => onAction?.(String(key))}>
                   {utilsItems.map(({icon: ItemIcon, id, label}) => {
                     const itemId = id ?? label;
@@ -260,63 +346,112 @@ export function TunePaneNavigationBar({
               {messages}
             </InboxPopover>
 
-            {showAccount ? (
-              <Dropdown>
-                <Dropdown.Trigger aria-label="Account menu" className="flex items-center gap-2">
-                  <TunePaneUserAvatar user={user} />
-                  <ChevronDown aria-hidden="true" className="size-4" />
-                </Dropdown.Trigger>
-                <Dropdown.Popover className="min-w-56" containerPadding={12} placement="bottom end">
-                  <AccountHeader className="px-3 pt-2.5 pb-1.5" user={user} />
-                  <Dropdown.Menu aria-label="Account" onAction={(key) => onAction?.(String(key))}>
-                    <Dropdown.Section>
-                      <Dropdown.Item
-                        className="gap-3 py-2"
-                        id={creditsLabel}
-                        textValue={creditsLabel}
+            <motion.div
+              animate={{width: accountWidth}}
+              className="flex shrink-0 justify-end"
+              initial={false}
+              transition={{duration: reduceMotion ? 0 : 0.22, ease: "easeOut"}}
+            >
+              <div ref={accountContent} className="flex w-max shrink-0">
+                {signedIn && accountVisible ? (
+                  <Dropdown>
+                    <Dropdown.Trigger
+                      ref={accountTriggerRef}
+                      aria-label="Account menu"
+                      className="flex items-center gap-2"
+                    >
+                      <motion.span
+                        animate={{opacity: 1}}
+                        className="flex items-center gap-2"
+                        initial={reduceMotion ? false : {opacity: 0}}
+                        transition={{duration: 0.18}}
                       >
-                        <TunepaneCredit className="size-5 shrink-0 text-foreground" />
-                        <Label>{creditsLabel}</Label>
-                        <Plus aria-hidden="true" className="ms-auto size-4 shrink-0 text-accent" />
-                      </Dropdown.Item>
-                    </Dropdown.Section>
-                    <Separator variant="secondary" />
-                    <Dropdown.Section>
-                      {accountItems.map(({icon: ItemIcon, id, label}) => {
-                        const itemId = id ?? label;
-
-                        return (
+                        <TunePaneUserAvatar user={user} />
+                        <ChevronDown aria-hidden="true" className="size-4" />
+                      </motion.span>
+                    </Dropdown.Trigger>
+                    <Dropdown.Popover
+                      ref={accountPopoverRef}
+                      className="min-w-56"
+                      containerPadding={12}
+                      crossOffset={accountOffset}
+                      placement="bottom"
+                    >
+                      <AccountHeader className="px-3 pt-2.5 pb-1.5" user={user} />
+                      <Dropdown.Menu
+                        aria-label="Account"
+                        onAction={(key) => onAction?.(String(key))}
+                      >
+                        <Dropdown.Section>
                           <Dropdown.Item
-                            key={itemId}
                             className="gap-3 py-2"
-                            id={itemId}
-                            textValue={label}
+                            id={creditsLabel}
+                            textValue={creditsLabel}
                           >
-                            {ItemIcon ? (
-                              <ItemIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
-                            ) : null}
-                            <Label>{label}</Label>
+                            <TunepaneCredit className="size-5 shrink-0 text-foreground" />
+                            <Label>{creditsLabel}</Label>
+                            <Plus
+                              aria-hidden="true"
+                              className="ms-auto size-4 shrink-0 text-accent"
+                            />
                           </Dropdown.Item>
-                        );
-                      })}
-                    </Dropdown.Section>
-                  </Dropdown.Menu>
-                </Dropdown.Popover>
-              </Dropdown>
-            ) : (
-              <SignInAction
-                signedIn={signedIn}
-                signingIn={signingIn}
-                onComplete={revealAccount}
-                onSignIn={onSignIn}
-              />
-            )}
+                        </Dropdown.Section>
+                        <Separator variant="secondary" />
+                        <Dropdown.Section>
+                          {accountItems.map(({icon: ItemIcon, id, label}) => {
+                            const itemId = id ?? label;
+
+                            return (
+                              <Dropdown.Item
+                                key={itemId}
+                                className="gap-3 py-2"
+                                id={itemId}
+                                textValue={label}
+                              >
+                                {ItemIcon ? (
+                                  <ItemIcon
+                                    aria-hidden="true"
+                                    className="size-4 shrink-0 text-muted"
+                                  />
+                                ) : null}
+                                <Label>{label}</Label>
+                              </Dropdown.Item>
+                            );
+                          })}
+                        </Dropdown.Section>
+                      </Dropdown.Menu>
+                    </Dropdown.Popover>
+                  </Dropdown>
+                ) : (
+                  <motion.div
+                    animate={{opacity: fading ? 0 : 1}}
+                    transition={{duration: reduceMotion ? 0 : 0.22}}
+                    onAnimationComplete={() => {
+                      if (signedIn && fading) setAccountVisible(true);
+                    }}
+                  >
+                    <SignInAction
+                      signedIn={signedIn}
+                      signingIn={signingIn}
+                      onComplete={finishStroke}
+                      onSignIn={onSignIn}
+                    />
+                  </motion.div>
+                )}
+              </div>
+            </motion.div>
 
             <Dropdown>
-              <Button isIconOnly aria-label="More options" variant="ghost">
+              <Button ref={moreTriggerRef} isIconOnly aria-label="More options" variant="ghost">
                 <Ellipsis />
               </Button>
-              <Dropdown.Popover className="min-w-52" containerPadding={12} placement="bottom end">
+              <Dropdown.Popover
+                ref={morePopoverRef}
+                className="min-w-52"
+                containerPadding={12}
+                crossOffset={moreOffset}
+                placement="bottom"
+              >
                 <Dropdown.Menu
                   aria-label="More options"
                   onAction={(key) => onAction?.(String(key))}

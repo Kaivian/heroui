@@ -23,6 +23,7 @@ import {
   TunepaneLogo,
 } from "@heroui/react";
 import {Bell, Ellipsis, Mail, Pause, Play, Plus, Upload, Wrench} from "lucide-react";
+import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {Fragment, useCallback, useEffect, useMemo, useState} from "react";
 
 import {
@@ -219,6 +220,8 @@ export function TunePaneMobileNavigation({
   const [activeSheet, setActiveSheet] = useState<SheetId | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const reducedMotion = useReducedMotion();
+  const fadeDuration = reducedMotion ? 0 : 0.18;
   const {revealAccount, showAccount} = useSignInReveal(signedIn);
 
   useEffect(() => {
@@ -414,59 +417,81 @@ export function TunePaneMobileNavigation({
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-separator bg-surface px-3">
-        {showAccount ? (
-          <Button
-            isIconOnly
-            aria-label="Account"
-            className="rounded-full"
-            variant="ghost"
-            onPress={() => openSheet("account")}
+        <AnimatePresence initial={false} mode="wait">
+          <motion.div
+            key={showAccount ? "account" : "home"}
+            animate={{opacity: 1}}
+            className="flex h-full items-center"
+            exit={{opacity: 0}}
+            initial={{opacity: 0}}
+            transition={{duration: fadeDuration}}
           >
-            <TunePaneUserAvatar user={user} />
-          </Button>
-        ) : (
-          <button
-            aria-label="Tunepane home"
-            className="inline-flex shrink-0 cursor-pointer items-center rounded-sm p-1 text-foreground focus-visible:outline-2 focus-visible:outline-focus"
-            type="button"
-            onClick={() => selectTab(tabs[0]?.id ?? "Home")}
-          >
-            {logo ?? <TunepaneLogo className="h-8" />}
-          </button>
-        )}
-
-        <div className="flex items-center gap-1">
-          {showAccount ? (
-            <>
+            {showAccount ? (
               <Button
                 isIconOnly
-                aria-label="Upload"
+                aria-label="Account"
+                className="rounded-full"
                 variant="ghost"
-                onPress={() => onAction?.("Upload")}
+                onPress={() => openSheet("account")}
               >
-                <Upload />
+                <TunePaneUserAvatar user={user} />
               </Button>
-              <BadgedIconButton
-                count={unreadNotifications}
-                icon={<Bell />}
-                label="Notifications"
-                onPress={() => openSheet("notifications")}
-              />
-              <BadgedIconButton
-                count={unreadMessages}
-                icon={<Mail />}
-                label="Messages"
-                onPress={() => openSheet("messages")}
-              />
-            </>
-          ) : (
-            <SignInAction
-              signedIn={signedIn}
-              signingIn={signingIn}
-              onComplete={revealAccount}
-              onSignIn={onSignIn}
-            />
-          )}
+            ) : (
+              <button
+                aria-label="Tunepane home"
+                className="inline-flex shrink-0 cursor-pointer items-center rounded-sm p-1 text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                type="button"
+                onClick={() => selectTab(tabs[0]?.id ?? "Home")}
+              >
+                {logo ?? <TunepaneLogo className="h-8" />}
+              </button>
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="flex items-center gap-1">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.div
+              key={showAccount ? "actions" : "sign-in"}
+              animate={{opacity: 1}}
+              className="flex items-center gap-1"
+              exit={{opacity: 0}}
+              initial={{opacity: 0}}
+              transition={{duration: fadeDuration}}
+            >
+              {showAccount ? (
+                <>
+                  <Button
+                    isIconOnly
+                    aria-label="Upload"
+                    variant="ghost"
+                    onPress={() => onAction?.("Upload")}
+                  >
+                    <Upload />
+                  </Button>
+                  <BadgedIconButton
+                    count={unreadNotifications}
+                    icon={<Bell />}
+                    label="Notifications"
+                    onPress={() => openSheet("notifications")}
+                  />
+                  <BadgedIconButton
+                    count={unreadMessages}
+                    icon={<Mail />}
+                    label="Messages"
+                    onPress={() => openSheet("messages")}
+                  />
+                </>
+              ) : (
+                <SignInAction
+                  signedIn={signedIn}
+                  signingIn={signingIn}
+                  onComplete={revealAccount}
+                  onSignIn={onSignIn}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
           <Button
             isIconOnly
             aria-label="More options"
