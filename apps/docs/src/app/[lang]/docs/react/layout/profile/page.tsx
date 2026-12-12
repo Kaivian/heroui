@@ -28,6 +28,18 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
           ? "Tunepane 个人资料页头，组合 Banner、ImageCrop、Avatar、Dropdown、Modal 与徽章内联编辑。"
           : "A Tunepane profile header composed from Banner, ImageCrop, Avatar, Dropdown, Modal, and inline badge editing."}
       </DocsDescription>
+      <p>
+        <code>TunepaneProfile</code> accepts a controlled <code>user</code> and defaults to
+        read-only. Enable <code>editable</code> and supply <code>onAvatarChange</code> or{" "}
+        <code>onBannerChange</code>
+        to receive a cropped File or null for deletion. Update the user after saving. Use{" "}
+        <code>onCustomBadgeChange</code> for Pro badge edits.
+      </p>
+      <p>
+        Use <code>variant="page"</code> for a full profile. Compose Toolbar, Navigation, Actions,
+        Body, Feed and Sidebar as children. Customize individual parts with <code>classNames</code>
+        or supply your own avatar, verification, subtitle, location, badge and bannerActions.
+      </p>
       <Preview />
       <section className="mt-8 space-y-3">
         <div className="flex items-center justify-between gap-2">

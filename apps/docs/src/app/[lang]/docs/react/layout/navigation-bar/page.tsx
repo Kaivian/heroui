@@ -44,6 +44,11 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
           : "One responsive Tunepane navigation bar with desktop popovers, mobile bottom sheets and animated inbox panels."}
       </DocsDescription>
       <Preview />
+      <p>
+        {lang === "cn"
+          ? "移动端当前标签使用背景高亮。请通过 user.avatarUrl 传入原始头像地址。"
+          : "Desktop navigation content is centered at a maximum width of 80rem, with the logo and trailing action at its edges. The mobile bar highlights the current tab with a filled background. Pass the original profile photo as user.avatarUrl. The navbar requests a higher-resolution Google photo when the URL specifies a small thumbnail."}
+      </p>
       <section className="mt-8 space-y-3">
         <h2 className="text-xl font-semibold tracking-tight">{lang === "cn" ? "用法" : "Usage"}</h2>
         <p>

@@ -1,21 +1,4 @@
-import type {TunepaneIconProps} from "@heroui/react";
-import type {ComponentType} from "react";
-
-import {TunepaneDjPro, TunepanePro, TunepaneProducer} from "@heroui/react";
-
-export type TunePanePlan = "free" | "pro" | "dj-pro" | "producer";
-
-export interface TunePaneProfileUser {
-  avatarUrl?: string | null;
-  bannerUrl?: string | null;
-  city?: string;
-  country?: string;
-  customBadge?: string | null;
-  displayName: string;
-  firstName?: string;
-  lastName?: string;
-  plan?: TunePanePlan;
-}
+import type {TunepaneProfileUser as TunePaneProfileUser} from "@heroui/react";
 
 function encodeSvgDataUri(svg: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
@@ -57,24 +40,3 @@ export const EMPTY_PROFILE_USER: TunePaneProfileUser = {
   displayName: "Untitled Artist",
   plan: "free",
 };
-
-export const PLAN_LABELS: Record<Exclude<TunePanePlan, "free">, string> = {
-  "dj-pro": "DJ Pro",
-  pro: "Tunepane Pro",
-  producer: "Producer",
-};
-
-export const PLAN_ICONS: Record<Exclude<TunePanePlan, "free">, ComponentType<TunepaneIconProps>> = {
-  "dj-pro": TunepaneDjPro,
-  pro: TunepanePro,
-  producer: TunepaneProducer,
-};
-
-export function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-
-  return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
-}

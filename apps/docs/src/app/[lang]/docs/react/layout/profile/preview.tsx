@@ -92,7 +92,7 @@ export function Preview() {
         <div className="space-y-1">
           <h2 className="text-xl font-semibold tracking-tight">Badges</h2>
           <p className="text-sm text-muted">
-            Plan tiers with clickable inline badge customization (Pro, DJ Pro, Producer).
+            Compare membership badges and click the Pro badge to customize its label.
           </p>
         </div>
         <div className="grid gap-4">
@@ -102,6 +102,7 @@ export function Preview() {
               city: "Tokyo",
               country: "Japan",
               displayName: "Kurogane",
+              isVerified: true,
               plan: "pro",
             }}
           />
