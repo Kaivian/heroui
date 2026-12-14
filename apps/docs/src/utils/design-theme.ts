@@ -14,12 +14,15 @@ const TUNEPANE_DOCS_PATHS = new Set<string>([
   "/docs/react/components/button",
   "/docs/react/components/close-button",
   "/docs/react/components/search-field",
+  "/docs/react/components/input-otp",
   "/docs/react/components/switch",
+  "/docs/react/components/accordion",
   "/docs/react/components/tabs",
   "/docs/react/components/drawer",
   "/docs/react/components/modal",
   "/docs/react/components/popover",
   "/docs/react/components/dropdown",
+  "/docs/react/components/progress-bar",
   "/docs/react/components/skeleton",
   "/docs/react/components/avatar",
   "/docs/react/components/typography",
@@ -27,6 +30,7 @@ const TUNEPANE_DOCS_PATHS = new Set<string>([
   "/docs/react/components/separator",
   "/docs/react/components/waveform",
   "/docs/react/layout/navigation-bar",
+  "/docs/react/layout/sign-in-form",
   "/docs/react/icon/icon",
   "/docs/react/icon/3d-icon",
 ]);
@@ -34,6 +38,7 @@ const TUNEPANE_DOCS_PATHS = new Set<string>([
 const TUNEPANE_ONLY_DOCS_PATHS = new Set<string>([
   "/docs/react/components/waveform",
   "/docs/react/layout/navigation-bar",
+  "/docs/react/layout/sign-in-form",
   "/docs/react/icon/icon",
   "/docs/react/icon/3d-icon",
 ]);

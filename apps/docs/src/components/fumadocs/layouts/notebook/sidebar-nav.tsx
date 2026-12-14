@@ -282,6 +282,13 @@ export function SidebarNav() {
             url: `/${locale ?? "en"}/docs/react/components/search-field`,
           }}
         />
+        <TreeNode
+          node={{
+            name: "InputOTP",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/input-otp`,
+          }}
+        />
         <SidebarSeparator>Controls</SidebarSeparator>
         <TreeNode
           node={{
@@ -298,6 +305,13 @@ export function SidebarNav() {
           }}
         />
         <SidebarSeparator>Navigation</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Accordion",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/accordion`,
+          }}
+        />
         <TreeNode
           node={{
             name: "Link",
@@ -350,6 +364,13 @@ export function SidebarNav() {
           }}
         />
         <SidebarSeparator>Feedback</SidebarSeparator>
+        <TreeNode
+          node={{
+            name: "Progress Bar",
+            type: "page",
+            url: `/${locale ?? "en"}/docs/react/components/progress-bar`,
+          }}
+        />
         <TreeNode
           node={{
             name: "Skeleton",
