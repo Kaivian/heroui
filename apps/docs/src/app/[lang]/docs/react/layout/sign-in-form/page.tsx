@@ -14,9 +14,10 @@ export function AccountSignIn({auth, onAuthenticated}) {
     <TunepaneSignForm
       lookupAccount={auth.lookupAccount}
       signInWithGoogle={auth.signInWithGoogle}
-      googleDisabled={!auth.googleReady}
+      checkGoogleAvailability={auth.checkGoogleAvailability}
       submitCredentials={auth.submitCredentials}
       verifyOtp={auth.verifyOtp}
+      verifyRecoveryCode={auth.verifyRecoveryCode}
       resendOtp={auth.resendOtp}
       resendAvailableAt={auth.resendAvailableAt}
       onAuthenticated={onAuthenticated}
@@ -49,9 +50,20 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
       <p>
         The form provides its own card and an accessible identifier field with a placeholder. Return
         the Google popup and sign-in promise from <code>signInWithGoogle</code> to keep the button
-        animated through account selection. Set <code>googleDisabled</code> while the provider
-        loads. A <code>google</code> lookup result keeps the user in the card and passes the matched
-        identifier to the next Google attempt.
+        animated through account selection. Google starts disabled. Pass a stable{" "}
+        <code>checkGoogleAvailability</code> callback that resolves to <code>true</code> only when
+        your Google provider is ready. A failed check leaves email sign-in available. If your app
+        already tracks readiness, pass <code>{"googleDisabled={!auth.googleReady}"}</code>
+        instead. A <code>google</code> lookup result keeps the user in the card and passes the
+        matched identifier to the next Google attempt.
+      </p>
+      <p>
+        When sign-in requires two-step verification, return <code>"verify-2fa"</code> from{" "}
+        <code>submitCredentials</code>. The form prompts for a six-digit authenticator code and
+        passes <code>mode: "verify-2fa"</code> to <code>verifyOtp</code>. Verify the code on the
+        server before completing sign-in. To offer a recovery code instead, pass{" "}
+        <code>verifyRecoveryCode</code>. It receives the identifier and the uppercase code in{" "}
+        <code>XXXX-XXXX</code> format. Reject invalid or previously used codes on the server.
       </p>
       <p>
         For a new account, <code>submitCredentials</code> starts registration and requests a

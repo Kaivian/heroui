@@ -13,7 +13,20 @@ const demoEmail = "artist@example.com";
 const demoSlug = "subtle-wave";
 const demoPassword = "tunepane-demo";
 const demoCode = "246810";
+const demoRecoveryCode = "WAVE-7K9P";
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 450));
+
+async function googleAvailable() {
+  await wait();
+
+  return true;
+}
+
+async function googleUnavailable() {
+  await wait();
+
+  return false;
+}
 
 const examples = [
   {
@@ -30,6 +43,16 @@ const examples = [
     id: "confirm-otp",
     step: {identifier: "new-artist@example.com", mode: "verify-otp"},
     title: "Confirm OTP",
+  },
+  {
+    id: "two-step-verification",
+    step: {identifier: demoSlug, mode: "verify-2fa"},
+    title: "Two-step verification",
+  },
+  {
+    id: "recovery-code",
+    step: {identifier: demoSlug, mode: "verify-2fa", recovery: true},
+    title: "Recovery code",
   },
 ] as const;
 
@@ -58,6 +81,7 @@ function PreviewSection({
 }
 
 function FormPreview({
+  disableGoogle = false,
   enabled,
   failFirstResend = false,
   failGoogle = false,
@@ -65,6 +89,7 @@ function FormPreview({
   variant,
 }: {
   enabled: boolean;
+  disableGoogle?: boolean;
   failGoogle?: boolean;
   failFirstResend?: boolean;
   variant?: TunepaneSignFormProps["variant"];
@@ -99,7 +124,8 @@ function FormPreview({
     if (!enabled || (mode === "sign-in" && password !== demoPassword)) {
       throw new Error("Invalid credentials");
     }
-    if (mode === "create-account") setResendAvailableAt(Date.now() + 60_000);
+    if (mode === "sign-in") return "verify-2fa" as const;
+    setResendAvailableAt(Date.now() + 60_000);
   }
 
   function reset() {
@@ -113,6 +139,7 @@ function FormPreview({
     <div className="grid w-full max-w-[30rem] gap-3">
       <TunepaneSignForm
         key={run}
+        checkGoogleAvailability={enabled && !disableGoogle ? googleAvailable : googleUnavailable}
         initialIdentifier={enabled ? demoEmail : undefined}
         initialStep={initialStep}
         lookupAccount={lookupAccount}
@@ -131,6 +158,10 @@ function FormPreview({
         verifyOtp={async ({code}) => {
           await wait();
           if (!enabled || code !== demoCode) throw new Error("Invalid verification code");
+        }}
+        verifyRecoveryCode={async ({code}) => {
+          await wait();
+          if (!enabled || code !== demoRecoveryCode) throw new Error("Invalid recovery code");
         }}
         onAuthenticated={setAuthenticated}
       />
@@ -159,8 +190,9 @@ export function Preview() {
               <>
                 Use <code>{demoEmail}</code> or <code>{demoSlug}</code> with password{" "}
                 <code>{demoPassword}</code>. Try another identifier to create an account, or a
-                different password to see the failure animation. Confirm a new account with code{" "}
-                <code>{demoCode}</code>. Google sign-in is simulated.
+                different password to see the failure animation. Use the same demo code for two-step
+                verification and email confirmation <code>{demoCode}</code>. Google sign-in is
+                simulated.
               </>
             ) : (
               "Mock Data is off. Enable it to try the sample accounts and simulated Google sign-in."
@@ -192,9 +224,9 @@ export function Preview() {
               id={id}
               title={title}
               description={
-                step.mode === "verify-otp" && (
+                (step.mode === "verify-otp" || step.mode === "verify-2fa") && (
                   <p>
-                    Demo code <code>{demoCode}</code>
+                    Demo code <code>{"recovery" in step ? demoRecoveryCode : demoCode}</code>
                   </p>
                 )
               }
@@ -219,6 +251,19 @@ export function Preview() {
             failFirstResend
             initialStep={{identifier: demoEmail, mode: "verify-otp"}}
           />
+        </PreviewSection>
+      )}
+      {!!enabled && (
+        <PreviewSection
+          id="google-sign-in-unavailable"
+          title="Google sign-in unavailable"
+          description={
+            <p className="text-sm leading-5 text-(--docs-fg-muted)">
+              The availability check fails, so Google stays disabled. You can still use email.
+            </p>
+          }
+        >
+          <FormPreview disableGoogle enabled />
         </PreviewSection>
       )}
       {enabled ? (
