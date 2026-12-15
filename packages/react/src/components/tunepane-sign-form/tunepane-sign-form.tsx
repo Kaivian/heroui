@@ -23,7 +23,7 @@ import {FieldError} from "../field-error";
 import {Form} from "../form";
 import {Input} from "../input";
 import {InputGroup} from "../input-group";
-import {InputOTP, REGEXP_ONLY_DIGITS} from "../input-otp";
+import {InputOTP, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS} from "../input-otp";
 import {Label} from "../label";
 import {Link} from "../link";
 import {Separator} from "../separator";
@@ -32,12 +32,21 @@ import {TunepaneLogo} from "../tunepane-icons";
 
 import {GoogleIcon} from "./google-icon";
 
+const stepTitles = {
+  "create-account": "Create an account",
+  "sign-in": "Welcome back",
+  "verify-2fa": "Two-step verification",
+  "verify-otp": "Confirm your code",
+};
+
 const continueColors = "bg-foreground text-background hover:bg-foreground/90";
 const tunePaneUrl = "https://tunepane.com";
 
 type AccountMode = "sign-in" | "create-account";
 type CredentialsStep = {identifier: string; mode: AccountMode};
-type VerificationStep = {identifier: string; mode: "verify-otp"};
+type VerificationStep =
+  | {identifier: string; mode: "verify-otp"}
+  | {identifier: string; mode: "verify-2fa"; recovery?: boolean};
 type AuthMethod = "google" | AccountMode;
 type Attempt = "idle" | "loading" | "success" | "success-settled" | "failure" | "failure-settled";
 
@@ -47,14 +56,22 @@ export interface TunepaneSignFormProps {
   initialStep?: CredentialsStep | VerificationStep;
   lookupAccount: (identifier: string) => Promise<AccountMode | "google" | void>;
   signInWithGoogle: (resolvedIdentifier?: string) => Promise<void>;
+  checkGoogleAvailability?: () => Promise<boolean>;
   googleDisabled?: boolean;
   providerNotice?: string;
   errorMessage?: string;
   notice?: string;
-  submitCredentials: (credentials: CredentialsStep & {password: string}) => Promise<void>;
+  submitCredentials: (
+    credentials: CredentialsStep & {password: string},
+  ) => Promise<void | "verify-2fa">;
   resendOtp?: () => Promise<void>;
   resendAvailableAt?: number;
-  verifyOtp: (verification: {identifier: string; code: string}) => Promise<void>;
+  verifyOtp: (verification: {
+    identifier: string;
+    code: string;
+    mode?: "verify-2fa";
+  }) => Promise<void>;
+  verifyRecoveryCode?: (verification: {identifier: string; code: string}) => Promise<void>;
   onAuthenticated: (method: AuthMethod) => void;
   forgotPasswordHref?: string | null;
   passwordMinLength?: number;
@@ -76,7 +93,8 @@ export function TunepaneSignFormRoot({
   passwordMinLength = 6,
   passwordDescription,
   forgotPasswordHref = `${siteUrl}/signin?step=forgot-password`,
-  googleDisabled = false,
+  checkGoogleAvailability,
+  googleDisabled,
   providerNotice,
   errorMessage,
   notice,
@@ -89,6 +107,7 @@ export function TunepaneSignFormRoot({
   resendOtp,
   resendAvailableAt = 0,
   verifyOtp,
+  verifyRecoveryCode,
 }: TunepaneSignFormProps) {
   const passwordLabelId = useId();
   const otpId = useId();
@@ -101,7 +120,13 @@ export function TunepaneSignFormRoot({
   const [animateStep, setAnimateStep] = useState(false);
   const [identifier, setIdentifier] = useState(initialStep?.identifier ?? initialIdentifier);
   const [code, setCode] = useState("");
-  const verifying = step?.mode === "verify-otp";
+  const twoFactor = step?.mode === "verify-2fa";
+  const recovery = twoFactor && !!step.recovery && !!verifyRecoveryCode;
+  const emailOtp = step?.mode === "verify-otp";
+  const verifying = emailOtp || twoFactor;
+  const codeLength = recovery ? 8 : 6;
+  const validCode = recovery ? /^[A-Z0-9]{8}$/.test(code) : /^[0-9]{6}$/.test(code);
+  const showResend = emailOtp && !!resendOtp;
   const verifyingEmail = verifying && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(step.identifier);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -111,6 +136,14 @@ export function TunepaneSignFormRoot({
   const [attempt, setAttempt] = useState<Attempt>("idle");
   const notified = useRef(false);
   const showAuthError = attempt === "failure-settled";
+  const [readyCheck, setReadyCheck] = useState<typeof checkGoogleAvailability>();
+
+  if (readyCheck && (step || googleDisabled || readyCheck !== checkGoogleAvailability)) {
+    setReadyCheck(undefined);
+  }
+  const googleReady =
+    !googleDisabled &&
+    (checkGoogleAvailability ? readyCheck === checkGoogleAvailability : googleDisabled === false);
   const [resendAttempt, setResendAttempt] = useState<"idle" | "loading" | "success" | "failure">(
     "idle",
   );
@@ -130,7 +163,29 @@ export function TunepaneSignFormRoot({
   const pending = resending || (attempt !== "idle" && !showAuthError);
 
   useEffect(() => {
-    if (!verifying || !resendAvailableAt) return;
+    if (step || googleDisabled || !checkGoogleAvailability) return;
+
+    let active = true;
+
+    async function checkAvailability(check: () => Promise<boolean>) {
+      try {
+        const available = await check();
+
+        if (active && available === true) setReadyCheck(() => check);
+      } catch {
+        // Keep Google disabled when the provider cannot confirm readiness.
+      }
+    }
+
+    void checkAvailability(checkGoogleAvailability);
+
+    return () => {
+      active = false;
+    };
+  }, [checkGoogleAvailability, googleDisabled, step, showAuthError]);
+
+  useEffect(() => {
+    if (!showResend || !resendAvailableAt) return;
     function tick() {
       const current = Date.now();
 
@@ -142,7 +197,7 @@ export function TunepaneSignFormRoot({
     tick();
 
     return () => window.clearInterval(timer);
-  }, [verifying, resendAvailableAt]);
+  }, [showResend, resendAvailableAt]);
 
   useEffect(() => {
     if (
@@ -182,11 +237,11 @@ export function TunepaneSignFormRoot({
 
     const timer = window.setTimeout(
       () => setCode((value) => value.slice(0, -1)),
-      code.length === 6 ? 530 : 130,
+      code.length === codeLength ? 530 : 130,
     );
 
     return () => window.clearTimeout(timer);
-  }, [code.length, showAuthError, verifying]);
+  }, [code.length, codeLength, showAuthError, verifying]);
 
   useEffect(() => {
     if (focusHeading.current) {
@@ -202,16 +257,18 @@ export function TunepaneSignFormRoot({
       notified.current = true;
       setPassword("");
       setShowPassword(false);
-      onAuthenticated(step?.mode === "verify-otp" ? "create-account" : (step?.mode ?? "google"));
+      onAuthenticated(
+        twoFactor ? "sign-in" : emailOtp ? "create-account" : (step?.mode ?? "google"),
+      );
     }
 
     // Let the finished check and the final label paint before replacing the form.
     const timer = window.setTimeout(complete, reducedMotion ? 0 : 150);
 
     return () => window.clearTimeout(timer);
-  }, [attempt, onAuthenticated, reducedMotion, step]);
+  }, [attempt, emailOtp, onAuthenticated, reducedMotion, step, twoFactor]);
 
-  function back(destination?: CredentialsStep) {
+  function changeStep(destination?: CredentialsStep | VerificationStep) {
     setResendAttempt("idle");
     setResendError("");
     setCode("");
@@ -258,21 +315,19 @@ export function TunepaneSignFormRoot({
     }
   }
 
-  async function authenticate(action: () => Promise<void>, verification?: VerificationStep) {
+  async function authenticate(action: () => Promise<void | "verify-2fa">) {
     if (pending || lookupPending) return;
 
     setResendError("");
     notified.current = false;
     setAttempt("loading");
     try {
-      await action();
-      if (verification) {
-        setPassword("");
-        setShowPassword(false);
-        setAnimateStep(true);
-        focusHeading.current = true;
-        setAttempt("idle");
-        setStep(verification);
+      const nextStep = await action();
+
+      if (step?.mode === "create-account") {
+        changeStep({identifier: step.identifier, mode: "verify-otp"});
+      } else if (step?.mode === "sign-in" && nextStep === "verify-2fa") {
+        changeStep({identifier: step.identifier, mode: nextStep});
       } else {
         setAttempt("success");
       }
@@ -293,25 +348,35 @@ export function TunepaneSignFormRoot({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step?.mode === "verify-otp") {
-      if (/^[0-9]{6}$/.test(code)) {
-        void authenticate(() => verifyOtp({identifier: step.identifier, code}));
+    if (verifying) {
+      if (!validCode) return;
+      if (recovery) {
+        if (!verifyRecoveryCode) return;
+        void authenticate(() =>
+          verifyRecoveryCode({
+            code: `${code.slice(0, 4)}-${code.slice(4)}`,
+            identifier: step.identifier,
+          }),
+        );
+      } else {
+        void authenticate(() =>
+          verifyOtp(
+            twoFactor
+              ? {code, identifier: step.identifier, mode: "verify-2fa"}
+              : {code, identifier: step.identifier},
+          ),
+        );
       }
     } else if (step && password.length >= passwordMinLength) {
-      void authenticate(
-        () => submitCredentials({...step, password}),
-        step.mode === "create-account"
-          ? {identifier: step.identifier, mode: "verify-otp"}
-          : undefined,
-      );
+      void authenticate(() => submitCredentials({...step, password}));
     }
   }
 
   return (
     <motion.div
-      key={step?.mode ?? "identifier"}
+      key={recovery ? "recovery" : (step?.mode ?? "identifier")}
       animate={{opacity: 1, x: 0}}
-      className="w-full max-w-md text-foreground"
+      className="tunepane-sign-in-form w-full max-w-md text-foreground"
       data-design-theme="tunepane"
       initial={animateStep && !reducedMotion ? {opacity: 0, x: step ? 16 : -16} : false}
       transition={{duration: 0.16, ease: "easeOut"}}
@@ -326,13 +391,11 @@ export function TunepaneSignFormRoot({
         >
           <TunepaneLogo aria-label="Tunepane" size="sm" />
           <Card.Title ref={heading} className="text-2xl leading-tight" id={headingId} tabIndex={-1}>
-            {step
-              ? step.mode === "sign-in"
-                ? "Welcome back"
-                : verifying
-                  ? "Confirm your code"
-                  : "Create an account"
-              : "Continue to Tunepane"}
+            {recovery
+              ? "Use a recovery code"
+              : step
+                ? stepTitles[step.mode]
+                : "Continue to Tunepane"}
           </Card.Title>
           {!!verifying && (
             <Button
@@ -341,7 +404,12 @@ export function TunepaneSignFormRoot({
               size="sm"
               type="button"
               variant="ghost"
-              onPress={() => back({identifier: step.identifier, mode: "create-account"})}
+              onPress={() =>
+                changeStep({
+                  identifier: step.identifier,
+                  mode: recovery ? "verify-2fa" : twoFactor ? "sign-in" : "create-account",
+                })
+              }
             >
               <ArrowLeft aria-hidden="true" />
               Back
@@ -357,10 +425,15 @@ export function TunepaneSignFormRoot({
                   className="min-w-0 wrap-anywhere"
                   id={verifying ? otpHintId : undefined}
                 >
-                  {verifying ? (
+                  {recovery ? (
+                    "Enter your 8-character recovery code."
+                  ) : twoFactor ? (
+                    "Enter the 6-digit code from your authenticator app."
+                  ) : emailOtp ? (
                     <>
                       We sent a 6-digit code to {!verifyingEmail && "the email address for "}
                       <strong className="font-semibold text-foreground">{step.identifier}</strong>.
+                      <br />
                       Check your inbox and enter it below.
                     </>
                   ) : (
@@ -374,7 +447,7 @@ export function TunepaneSignFormRoot({
                     size="sm"
                     type="button"
                     variant="secondary"
-                    onPress={() => back()}
+                    onPress={() => changeStep()}
                   >
                     Change
                   </Button>
@@ -382,28 +455,46 @@ export function TunepaneSignFormRoot({
               </div>
               {verifying ? (
                 <div className="grid gap-2">
-                  <Label htmlFor={otpId}>Verification code</Label>
-                  <div className={resendOtp ? "tunepane-sign-in-form__otp-row" : undefined}>
+                  <Label htmlFor={otpId}>
+                    {recovery
+                      ? "Recovery code"
+                      : twoFactor
+                        ? "Authenticator code"
+                        : "Verification code"}
+                  </Label>
+                  <div
+                    className={
+                      showResend
+                        ? "tunepane-sign-in-form__otp-row"
+                        : recovery
+                          ? "tunepane-sign-in-form__recovery"
+                          : "tunepane-sign-in-form__code-row"
+                    }
+                  >
                     <InputOTP
                       aria-describedby={otpHintId}
                       aria-invalid={showAuthError || undefined}
-                      autoComplete="one-time-code"
+                      autoCapitalize={recovery ? "characters" : undefined}
+                      autoComplete={recovery ? "off" : "one-time-code"}
                       className={showAuthError ? "tunepane-sign-in-form__otp-error" : undefined}
                       id={otpId}
-                      inputMode="numeric"
+                      inputMode={recovery ? "text" : "numeric"}
                       isInvalid={showAuthError}
-                      maxLength={6}
-                      name="otp"
-                      pattern={REGEXP_ONLY_DIGITS}
+                      maxLength={codeLength}
+                      name={recovery ? "recoveryCode" : "otp"}
+                      pattern={recovery ? REGEXP_ONLY_DIGITS_AND_CHARS : REGEXP_ONLY_DIGITS}
                       readOnly={pending}
                       value={code}
+                      pasteTransformer={
+                        recovery ? (text) => text.trim().replace(/-/g, "") : undefined
+                      }
                       onChange={(value) => {
-                        setCode(value);
+                        setCode(recovery ? value.toUpperCase() : value);
                         if (showAuthError) setAttempt("idle");
                       }}
                     >
                       <InputOTP.Group>
-                        {[0, 1, 2].map((index) => (
+                        {(recovery ? [0, 1, 2, 3] : [0, 1, 2]).map((index) => (
                           <InputOTP.Slot
                             key={index}
                             data-erasing={(showAuthError && index === code.length - 1) || undefined}
@@ -413,17 +504,17 @@ export function TunepaneSignFormRoot({
                       </InputOTP.Group>
                       <InputOTP.Separator aria-hidden="true" />
                       <InputOTP.Group>
-                        {[3, 4, 5].map((index) => (
+                        {(recovery ? [4, 5, 6, 7] : [3, 4, 5]).map((index) => (
                           <InputOTP.Slot
                             key={index}
                             data-erasing={(showAuthError && index === code.length - 1) || undefined}
-                            data-first-erase={index === 5 || undefined}
+                            data-first-erase={index === codeLength - 1 || undefined}
                             index={index}
                           />
                         ))}
                       </InputOTP.Group>
                     </InputOTP>
-                    {!!resendOtp && (
+                    {!!showResend && (
                       <Button
                         fullWidth
                         aria-busy={resending || undefined}
@@ -503,7 +594,7 @@ export function TunepaneSignFormRoot({
                 state={buttonState}
                 type="submit"
                 isDisabled={
-                  resending || (verifying ? code.length !== 6 : password.length < passwordMinLength)
+                  resending || (verifying ? !validCode : password.length < passwordMinLength)
                 }
                 labels={{
                   done: result === "failure" ? "Try again" : "Done",
@@ -511,6 +602,18 @@ export function TunepaneSignFormRoot({
                 }}
                 onDoneAnimationComplete={finishAuthentication}
               />
+              {!!twoFactor && !!verifyRecoveryCode && (
+                <Button
+                  fullWidth
+                  isDisabled={pending}
+                  size="lg"
+                  type="button"
+                  variant="secondary"
+                  onPress={() => changeStep({...step, recovery: !recovery})}
+                >
+                  {recovery ? "Use authenticator app" : "Use a recovery code"}
+                </Button>
+              )}
               {step.mode === "sign-in" && !!forgotPasswordHref && (
                 <Link href={forgotPasswordHref}>Forgot your password?</Link>
               )}
@@ -521,7 +624,7 @@ export function TunepaneSignFormRoot({
                 fullWidth
                 className="border-(--tunepane-field-border) shadow-field"
                 icon={<GoogleIcon aria-hidden="true" />}
-                isDisabled={lookupPending || googleDisabled}
+                isDisabled={lookupPending || !googleReady}
                 result={result}
                 size="lg"
                 state={buttonState}
@@ -534,7 +637,7 @@ export function TunepaneSignFormRoot({
                 onDoneAnimationComplete={finishAuthentication}
                 onPress={() => void authenticate(() => signInWithGoogle(googleIdentifier))}
               />
-              {!!googleIdentifier && (
+              {!!googleIdentifier && !!googleReady && (
                 <Description role="status">
                   Continue with Google to sign in as {googleIdentifier}.
                 </Description>
@@ -604,9 +707,11 @@ export function TunepaneSignFormRoot({
                           ? "Retry Google or use email."
                           : step.mode === "sign-in"
                             ? "Recheck your password."
-                            : verifying
-                              ? "Check your verification code and try again."
-                              : "Check your account details.")}
+                            : recovery
+                              ? "Check your recovery code and try again."
+                              : verifying
+                                ? "Check your verification code and try again."
+                                : "Check your account details.")}
                   </Alert.Title>
                 </Alert>
               </motion.div>
@@ -621,11 +726,9 @@ export function TunepaneSignFormRoot({
               size="lg"
               type="button"
               variant="ghost"
-              onPress={() => back()}
+              onPress={() => changeStep()}
             >
-              <span className="text-sm font-normal">
-                {verifyingEmail ? "Use a different email" : "Use a different account"}
-              </span>
+              {verifyingEmail ? "Use a different email" : "Use a different account"}
             </Button>
           </Card.Footer>
         )}

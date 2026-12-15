@@ -1,3 +1,15 @@
+.tunepane-sign-in-form .button--full-width.button--lg {
+  @apply text-sm;
+}
+
+.tunepane-sign-in-form .button--full-width.button--secondary {
+  font-weight: 500;
+}
+
+.tunepane-sign-in-form .button--full-width.button--ghost {
+  font-weight: 400;
+}
+
 .tunepane-sign-in-form__divider {
   @apply grid items-center gap-3;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -39,6 +51,34 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+.tunepane-sign-in-form__code-row,
+.tunepane-sign-in-form__recovery {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.tunepane-sign-in-form__recovery .input-otp,
+.tunepane-sign-in-form__recovery .input-otp__group {
+  gap: clamp(0.25rem, 2.5cqi, 0.625rem);
+}
+
+.tunepane-sign-in-form__recovery .input-otp__group {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tunepane-sign-in-form__recovery .input-otp .input-otp__slot {
+  width: 100%;
+}
+
+@container (width < 24rem) {
+  .tunepane-sign-in-form__code-row .input-otp,
+  .tunepane-sign-in-form__code-row .input-otp__group {
+    gap: 0.25rem;
   }
 }
 
